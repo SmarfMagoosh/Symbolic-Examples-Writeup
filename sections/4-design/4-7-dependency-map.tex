@@ -86,7 +86,7 @@ On each successive iteration, this mapping is incremented.
 
 \mypara{Environment}
 The environment $\env$ tracks how generation is assigning labels to values via bindings,
-$(lab \Longleftarrow p(args, \lab)) \mapsto e$.
+$(\lab \Longleftarrow p(args, \lab)) \mapsto e$.
 As the same label may be re-assigned different values in each iteration of a
 (possibly nested) kleene closure,
 the environment is really a mapping of (label, path) pairs to values.

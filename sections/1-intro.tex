@@ -35,7 +35,7 @@ zipTest = test "zip" (zip :: [Int]->[Int]->[(Int, Int)])
 \caption{\hskin{zip} \ourDSL test}
 \label{fig:zip-test}
 \end{subfigure}
-\caption{Haskell \hskin{zip} function and test}
+\caption{Haskell \hskin{zip} function, and a test considering two input lists of the same length}
 \label{fig:zip-example}
 \end{figure}
 
@@ -66,11 +66,11 @@ elements, hence why we \hskin{take} (the prefix of) that many elements from \hsk
 Property-based testing is quite useful for testing,
 as evidenced by its proliferation to a wide array of languages.
 However,
-both writing and understanding properties can also be challenging,
+both writing and understanding properties can also be challenging
 when it requires determining how various functions in a codebase interrelate.
 In this paper,
 we propose a specialized DSL \ourDSL
-which allows writing property-based unit tests, often with a focused on a single function
+which allows writing property-based unit tests, often with a focus on a single function
 (mainly, with the exception of some necessary use of list conversion functions.)
 Once a programmer understands the language,
 the DSL allows writing tests for particular functions largely independently of
@@ -97,7 +97,7 @@ shows a test of \hskin{zip} written in \ourDSL.
 The DSL allows writing \textit{symbolic expressions}
 to specify expected inputs and outputs of functions.
 As \hskin{zip} takes two inputs,
-To make the test we call our \hskin{test} function with a string to act as the name of the test and the testing function (zip). 
+the test calls our \hskin{test} function with a string to act as the name of the test and the testing function (zip). 
 We also pass two symbolic expressions
 specifying \hskin{zip}'s input.
 The first of these arguments
