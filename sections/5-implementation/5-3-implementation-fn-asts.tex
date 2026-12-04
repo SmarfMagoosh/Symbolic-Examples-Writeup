@@ -4,6 +4,7 @@ In order for the typechecker to allow this, it needs to know the type of the con
 (i.e what arguments it needs for construction and what the result of the construction is).
 Since the constructor could take an arbitrary number of arguments, 
 its type has to be computed with a type family (see figure~\ref{fig:fntype}).
+\bill{Add some more intuition here about what \hskin{FnType} is. Also, be careful to put code constructs in \\hskin.  \hskin{FnType}, not FnType.}
 The FnType is parametrized with $\mathit{args}$ and $r$ where $\mathit{args}$ is a list of $n$ and $a$ pairs describing
 the depths and root element type of each argument in order, and $r$ is result type.
 For example, the list cons constructor has type \code{FnType [(0, Int), (1, Int)] (NestedList 1 Int)}. 
@@ -11,6 +12,7 @@ To get its actual type, the typechecker applies the FnType rules to get \code{(N
 Then it applies the NestedList rules to get the final computed type of \hskin{Int -> [Int] -> [Int]}.
 
 This type family is used in conjunction with the Asts List GADT (see Figure~\ref{fig:nestedlist}) to fully realize this functionality.
+\bill{Again, needs more intuition. Also wonder if it could have a better name?}
 The Asts GADT has only one type parameter. That parameter is a type-level list of type-level tuples. Each tuple contains the $n$
 and $a$ of each Ast in order.
 This means that the the constructor for data can look like this:

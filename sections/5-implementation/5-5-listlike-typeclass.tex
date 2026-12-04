@@ -26,3 +26,5 @@ instance (ListLike v n a t) => ListLike [v] (Succ n) a [t] where
 The typeclass includes 4 type parameters; $v$, $n$, $a$, and $t$. $v$ is the type we are converting from, 
 $t$ is the type we are converting to. $t$ functionally defines $n$ and $a$ since, by the definition, \hskin{t ~ NestedList n a}.
 However they need to be included as type parameters so that GHC can definitively know what $n$ and $a$ are.
+
+\bill{Give an example of the \hskin{ListLike} class, maybe for \hskin{Map}}
