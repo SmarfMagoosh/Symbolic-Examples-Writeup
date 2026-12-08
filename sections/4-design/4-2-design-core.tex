@@ -9,25 +9,25 @@ much of the language is likely unsurprising--
 we have labeled unions and kleene closures,
 assignment to introduce labels,
 and labels themselves.
-Constructor applications
+Constructor applications which
 could simply be literals,
-or could be other constructors from other types in the host language--
-we in particular consider algebraic datatypes.
+or could also be other constructors for other types in the host language.
 
 The core language has a number of simplifications relative to the surface language.
 First, the core language has no
-unlabeled unions or Kleene closures,
-and has no dots.
-Second,
-all bindings must have a constraint
-(although trivially, the constraint may be $\mathit{True}$.)
+unlabeled unions or Kleene closures, and has no dots.
+During translation, unlabelled operators and dots will be given fresh labels that
+will not be used anywhere else in any expression, that way there will not be any accidental synchronization
+where the programmer does not intend there to be.
+\evan{its now a list of constraints, need to update this.}
+Second, all bindings must have a constraint. If one was not provided by the programmer, \ourDSL will give it a trivial constraint
+that accepts any value.
 Third, the core language is more explicit about when
-elements are being cons'ed onto a list (via \cons),
-or when two lists are being concatenated together (via \concat.)
-Finally, we require that all labels are explicitly introduced by a binding
-(in \textit{some} symbolic expression--
-this might be an expression for a previous argument,
-for example)
+elements are being cons'ed onto a list via \cons,
+or when two lists are being concatenated together via \concat.
+Finally, we require that all labels are explicitly introduced by a bind operator
+(in \textit{some} symbolic expression, the bind may occur
+in a previous expression)
 before being used.
 % In Section~\bill{???},
 % we will show how we translate the (more flexible) surface language
@@ -52,24 +52,39 @@ scoping rules. In particular:
 \begin{enumerate}
 \item We require all variable names to be syntactically unique.
 This avoids any confusion from i.e. two $x$'s being bound in one expression,
-and then an $x$ (ambiguously) appear within a later expression.
+and then an $x$ ambiguously appear within a later expression.
 \item \label{item:kleene-union} If $x$ is bound in a expression $c$
 and used in a different expression $c'$,
-the \textit{Kleene-union context} (explained below) of the binding of $x$ in $c$
-must be a (non-strict) subset of the Kleene-union context of the use of $x$ in $c'$.
+the \textit{dependencies} (explained below) of the bind for $x$ in $c$
+must be a non-strict subset of the context in $c'$ when $x$ is used.
 \item Within an expression that binds $x$,
 $x$ may be used anywhere to the right of the binding,
 as long as point~\ref{item:kleene-union} is obeyed.
 \end{enumerate}
 
 \bill{Can we formalize the kleene-union context in a figure? I.e. actually show the function definition?}
+\evan{we could but I think it would be much better if we just reworded this section with more clear verbiage}
+
+During generation and validation, we keep track of the set of all labels on
+kleene-closures and unions that syntactically surround the current point in an expression; we call this
+set the ``context.''
+When we encounter a bind operator, we call the current context the ``dependencies'' of the label (\lab) being bound.
+As mentioned in point~\ref{item:kleene-union}, in order for \lab to be used in a subsequent expression,
+the context at the current point of evaluation must have definitions for every label in \lab's dependencies.
+Intuitively, when \lab was bound and had a value assigned to it, the entry in the environment was accompanied with a value
+for each label in \lab's dependencies. It then follows that in order to refer to that value sometime later, the context must
+contain values for the dependencies so that \ourDSL knows which iteration of \lab to pick.
+
+We write $\kub{c}{\lab}$ 
+
+
 Point~\ref{item:kleene-union} clearly requires more explanation.
 The \textit{Kleene-union context} is the set of all labels
 on Kleene closures and unions that syntactically surround
-a particular point in a program.
+a particular point in an expression.
 We write $\kub{c}{\lab}$
-to refer to the Kleene-union context of the binding of a label $\lab$ in core language expression $c$,
-and write $\kuv{c}{\lab}$ to refer to the union of the  Kleene-union contexts of the uses of \lab as a variable in $c$.
+to refer to the Kleene-union context at the point where label $\lab$ is bound in core language expression $c$ (i.e, \lab's dependencies),
+and write $\kuv{c}{\lab}$ to refer to the context at the point where label $\lab$ is referred to as a variable in $c$.
 For example, if we say that $c$ is (to simplify the expression, we assume that $a$ and $b$ are in scope)
 \[
 ((x \Longleftarrow \mathit{True}) \asgnarrow x) |_a ((y \Longleftarrow \mathit{True}) \asgnarrow y*_b)
@@ -77,9 +92,9 @@ For example, if we say that $c$ is (to simplify the expression, we assume that $
 then $\kub{c}{x} = \{ a \}$
 and  $\kub{c}{y} = \{ a, b \}$.
 In point~\ref{item:kleene-union},
-requiring the Kleene-union context of $x$'s (resp. $y$) binding in $c$ to be a subset of
-the Kleene-union context of $x$'s (resp. $y$) usage in (some) $c'$
-ensures that the labels will actually have a value to refer to.
+requiring the dependencies of $x$'s (resp. $y$) binding in $c$ to be a subset of
+the context of $x$'s (resp. $y$) usage in some $c'$
+ensures that the labels will actually have a value to refer to in the environment.
 For example, with the above $c$, if $c'$ is
 \[
 ((x x) |_a (y y)*_b) |_z []
@@ -94,13 +109,15 @@ On the other hand, if $c'$ was
 this would not be allowed,
 as $\kub{c}{y} = \{a, b\} \not\subseteq \{a, z\} = \kuv{c'}{y}$.
 \bill{Do we need binds for x, y in the above symbolic expressions? I think they are intended to be in the core language?}
+\evan{no we don't need binds. While they are core expressions, x and y were bound in a previous expression (the first one), and should not be rebound later.
+the only thing that doesn't have a bind here is a, b and z. But we have disclaimers here assuming they are in scope so those are unnecessary as well.}
 
 \input{sections/figures/type-language}
 \mypara{Typing}
 Figure~\ref{fig:the-type-language-grammar}
 shows a small language for types \type.
 We distinguish between \textit{base types}, \base,
-which represent arbitrary (non-list) types from the host language,
+which represent arbitrary non-list types from the host language,
 and \textit{list types}, $[\tau]$.
 Figure~\ref{fig:the-type-language-rules}
 shows a subset of the typing rules.

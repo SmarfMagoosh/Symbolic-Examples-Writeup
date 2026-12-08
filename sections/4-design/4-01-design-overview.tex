@@ -8,9 +8,9 @@ within a \textit{host language}--
 a traditional programming language that a user wishes to test code in
 (our practical implementation uses Haskell as its host language, for example.)
 The users write eDSL code in what we refer to as the \textit{surface language}--
-this language is designed to be expressive and ergonomic to program in.
+this language is designed to be expressive and ergonomic to declare tests in.
 The surface language is then compiled to a smaller \textit{core language},
-which is then used to actually generate tests.
+which is then used to actually generate and validate tests.
 We use \expr to denote generic host language expressions,
 \surface to denote generic surface language expressions,
 and \core to denote generic core language expressions.
@@ -28,12 +28,9 @@ which may be applied to some number of arguments,
 $D\usp\vec{\expr}$.
 Our formalism does not specifically handle primitive types, such as ints
 (although our implementation does.)
-For the purpose of the formalism, 
-one can consider primitives
-as a special case of
-an ADT,
-with one constructor
-(each with no arguments)
+For the purpose of the formalism, one can consider primitives
+as a special case of an ADT,
+with one constructor, each with no arguments,
 for each possible value.
 
 DSL compilation, $\compileDSL{\surface}$,
