@@ -1,16 +1,15 @@
 \section{Introduction} \label{sec:introduction}
-\textit{Property-based testing} is an approach to testing programs.
-In this approach,
-a programmer identifies
+\textit{Property-based testing} is an approach to testing 
+programs in which the programmer identifies
 \textit{properties}, or specifications,
-of functions or groups of functions,
-and those properties are then tested on
-a large number of randomly selected values.
+of functions or groups of functions.
+Those properties are then tested on
+a large number of randomly generated values.
 Property-based testing was first popularized in
 the functional programming ecosystem,
-with the Haskell library QuickCheck~\cite{claessen2000quickcheck}
-being a particularly influential work.
-However, there are now property-based testing libraries
+with the Haskell library QuickCheck~\cite{claessen2000quickcheck}.
+QuickCheck's success influenced other property-based testing
+libraries to be developed 
 for many other languages, both imperative and functional,
 such as Python~\cite{maciver2019hypothesis},
 Erlang~\cite{arts2008testing},
@@ -21,7 +20,7 @@ Rust~\cite{derbenwick2025property}.
 \begin{smallhskcode}
 zip [] _ = []
 zip _ [] = []
-zip (x:xs) (y:ys) = (x, y):zip xs ys
+zip (x:xs) (y:ys) = (x, y) : zip xs ys
 \end{smallhskcode}
 \caption{Haskell \hskin{zip} function}
 \label{fig:zip-code}
@@ -29,7 +28,7 @@ zip (x:xs) (y:ys) = (x, y):zip xs ys
 
 \begin{subfigure}[t]{1\linewidth}
 \begin{numsmallhskcode}
-zipTest = test "zip" (zip :: [Int]->[Int]->[(Int, Int)]) 
+zipTest = test "zip" (zip :: [Int] -> [Int] -> [(Int, Int)]) 
       [ex| { x*{n} } { y*{n} } == (<(x, y)>)*{n} |]
 \end{numsmallhskcode}
 \caption{\hskin{zip} \ourDSL test}
@@ -39,10 +38,9 @@ zipTest = test "zip" (zip :: [Int]->[Int]->[(Int, Int)])
 \label{fig:zip-example}
 \end{figure}
 
-Property based tests
+Property-based tests
 often ensure that two expressions satisfy some kind of relation
-(often, equality)
-when applied to similar inputs.
+(often equality) when applied to similar inputs.
 For example,
 consider the \hskin{zip} function defined in
 Figure~\ref{fig:zip-code}.
@@ -50,34 +48,31 @@ This function ``zips'' two lists together
 by putting each corresponding pair of values into a tuple.
 If one list is longer than the other, the longer list is cut off.
 To apply property-based testing,
-one would aim to find (expected to be true)
-properties of \hskin{zip},
-and then test those properties.
+one would aim to find properties of \hskin{zip},
+and then test those properties to ensure their truthfulness.
 For example, one can say that for all \hskin{xs} and \hskin{ys},
-we have that \hskin{length (zip xs ys) <= length xs}
-and \hskin{length (zip xs ys) <= length ys}.
-Perhaps more interestingly, one can also write something like
-\hskin{map fst (zip xs ys) == take (length ys) xs},
-which (roughly) says that zipping \hskin{xs} and \hskin{ys}
-preserves the values and orders of the elements in \hskin{xs}.
-However, slightly more subtly, it only does so for up to \hskin{length ys}
-elements, hence why we \hskin{take} (the prefix of) that many elements from \hskin{xs}
+it should hold that \hskin{length (zip xs ys) <= min (length xs) (length ys)}.
+Perhaps more interestingly, we also have the property that
+\hskin{map fst (zip xs ys) == take (length ys) xs}.
+This property demonstrates that zipping \hskin{xs} and \hskin{ys}
+preserves the values and orders of the elements in \hskin{xs},
+but only up to \hskin{length ys}
+elements, hence why we \hskin{take} that many elements from \hskin{xs}
 
 Property-based testing is quite useful for testing,
 as evidenced by its proliferation to a wide array of languages.
-However,
-both writing and understanding properties can also be challenging
-when it requires determining how various functions in a codebase interrelate.
-In this paper,
-we propose a specialized DSL \ourDSL
-which allows writing property-based unit tests, often with a focus on a single function
-(mainly, with the exception of some necessary use of list conversion functions.)
+However, both writing and understanding properties can also be challenging
+when it requires an understanding of how various functions in a codebase relate
+to each other.
+In this paper, we propose a specialized DSL, \ourDSL,
+which allows programmers to write property-based unit tests, often with a focus on a single function
+(with the exception of some necessary use of list conversion functions.)
 Once a programmer understands the language,
 the DSL allows writing tests for particular functions largely independently of
 other program code.
-This also has implications for other programmers, who might be trying to read the code later:
-tests written in \ourDSL can be viewed as a sort of testable specification--- which is often fairly precise---
-and therefore aid in \textit{understanding} (wholly) unfamilar code.
+This also has implications for other programmers, who might be trying to read the code later.
+Tests written in \ourDSL can be viewed as a sort of testable specification--- which is often fairly precise---
+and therefore aid in \textit{understanding} unfamilar code.
 
 % Of the three \hskin{zip} properties above,
 % we expect the two involving only \hskin{length} were fairly straightforward to understand.
@@ -96,8 +91,7 @@ Figure~\ref{fig:zip-test}
 shows a test of \hskin{zip} written in \ourDSL.
 The DSL allows writing \textit{symbolic expressions}
 to specify expected inputs and outputs of functions.
-As \hskin{zip} takes two inputs,
-the test calls our \hskin{test} function with a string to act as the name of the test and the testing function (zip). 
+The test calls our \hskin{test} function with a string to act as the name of the test and the testing function (zip). 
 We also pass two symbolic expressions
 specifying \hskin{zip}'s input.
 The first of these arguments
@@ -105,11 +99,15 @@ uses a regular expression-like Kleene closure \hskin|x*{n}| to build a list.
 However, unlike in a traditional regular expression,
 the Kleene closure is annotated with a label \hskin|{n}| denoting that the pattern must be matched \hskin{n} times.
 This yields a list of length \hskin{n}.
-On each unrolling, a \textit{new} value for \hskin{x} is chosen,
-hence, we essentially end up with an arbitrary list.
+Inside the Kleene closure, we pick an arbitrary value for the label \hskin|x|.
+Since \hskin|x| was declared inside the kleene closure labelled \hskin|n|,
+a \textit{new} value for \hskin{x} is chosen in each of the $n$ iterations.
+Thus, we essentially end up with an arbitrary list.
 The second argument is specified as \hskin|y*{n}|,
-giving us a different list with randomly generated elements,
-also of length \hskin{n}.
+giving us a different list with randomly generated elements.
+Since \hskin|n| is declared outside (i.e at the ``top level'')
+we use the same value that was picked for the first argument,
+thus the second argument is also of length \hskin{n}.
 
 We then specify the output,
 \hskin|(<(x, y)>)*{n}|.
@@ -118,7 +116,7 @@ of length \hskin{n},
 where the first element of the tuple (\hskin{x}) is
 from the first input list
  and the second element of the tuple (\hskin{y}) is from the second input list.
-The unrollings of the stars are synchronized,
+Since both kleene closures were annotated with the same label, they are synchronized in the output
 such that we know that the $i^{th}$ value of \hskin{x} (resp. \hskin{y}) in the input list
 must be equal to the $i^{th}$ value of \hskin{x} (resp. \hskin{y}) in the output.
 We thus have a precise specification for \hskin{zip},
@@ -140,7 +138,7 @@ In short, our contributions are as follow:
 in which an eDSL is used to specify inputs and outputs
 as \textit{symbolic expressions}.
 We define formal rules for both generating values from,
-and checking conformance of outputs to,
+and validation of outputs against,
 expressions in the eDSL.
 
 \item Discussion of implementation techniques
@@ -151,5 +149,5 @@ this is non-trivial, requiring either a somewhat complex encoding or unsafe coer
 \item An implemention of the eDSL, called \ourDSL,
 and a set of case studies,
 in which we apply property-based tests
-written with \ourDSL to a variety of data structure libraries.
+written with \ourDSL to a variety of data structure libraries such as list, map, and union find.
 \end{itemize}
