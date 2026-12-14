@@ -8,8 +8,9 @@ We define a relation
 $\valinp xs \gennedby e \gennedarrow ys, \valout$,
 such that $xs$ is a concrete value and $e$ is a symbolic expression.
 \ourDSL will try to match to a \textit{prefix} of $xs$.
-Note that in the case where $xs$ is some non-list value,
-\ourDSL will try to match the whole expression, rather than just a prefix.
+Note that in the case where $xs$ is not a list value,
+\ourDSL will try to match the whole expression, rather than just a prefix (since prefixes don't exist
+for non-list values).
 (We will discuss the additional $\predtrack$ parameter further on in this section.)
 $ys$ is then the \textit{suffix} of $xs$ that was not matched by $e$.
 Another way of looking at this is that
@@ -51,12 +52,13 @@ until it either finds a rule application that allows the match to succeed
 or all possible rules, and thus the test as a whole, fails.
 
 \mypara{Constraint Store}
-Because we are deferring binding of variables until the variable is used,
-we require a different handling of constraints.
+As mentioned previously, the validator does not determined the value of a label until it is used (rather than when it is bound).
+However, since labels may still have constraints specified at the bind, it is important that the validator can still check
+that the value it finds for the labels matches those constraints.
 This is the purpose of the additional \predtrack parameter,
 which we call the \textit{constraint store}.
 The constraint store is used to record constraints at assignments,
-and then look up and check those constraints when actually using a variable.
+and then look up and check those constraints when \ourDSL thinks it has solved for a value.
 For the same reasons as the environment,
 the constraint store works as a map on variable names and the path
 (filtered by the dependency map.)
@@ -68,48 +70,39 @@ as there are no corresponding expressions in the host language list being valida
 To get around this when validating, we impose a syntactic condition on constraint arguments that
 we do not impose during generation:
 a constraint argument may not contain variables that were bound
-during the validation step. Any variables using in constraint arguments must instead be declared during the generation phase.
+during the validation step. Any variables used in constraint arguments must instead be declared during the generation phase.
 This allows us to \textit{deterministically} evaluate
 arguments via \gens,
 as the only non-deterministic rule for \gens is \RuleAssign.
-% besides this, we construct the rules such that a list will be validated against a symbolic expression
-% if and only if the list could be generated from the symbolic expression.
 
 We now discuss the rules in Figure~\ref{fig:validation-rules} in detail.
 
 \mypara{List Constructors}
 \ValidateCons, \ValidateConcat, and \ValidateEmpty
 structurally match on a symbolic expression and a concrete list.
-\ValidateCons
-works very similarly to the corresponding generation rules,
+\ValidateCons works very similarly to the corresponding generation rules,
 \RuleCons, requiring the head and tail of the concrete list to match
 against a head and tail in the symbolic expression.
 Note that we require the head to \textit{completely} match
 (the leftover suffix must be the empty list),
 while the tail may pass on some elements to following pieces of the symbolic expression.
 \ValidateEmpty allows an empty symbolic expression to match on any list,
-returning the entire list as a suffix.
+returning the entire list as a suffix (since no prefix was consumed).
 \ValidateConcat ``non-deterministically'' splits the list $xs$
 to match to each of the two sub-expressions in $r_1 \concat r_2$,
 passing the suffix obtained from $r_1$ to the expression for $r_2$.
 In practice, this non-determinism corresponds to an implementation sequentially (or in parallel)
 trying every possible point to split.
 While this might seem potentially expensive,
-in practice most split points can be quickly discarded based on matching failures in the sub-expressions.
-
-% \mypara{Literals}
-% \ValidateLiteral matches a literal $c$ in the list to that same literal $c$ in the symbolic expression.
-% As with \ValidateCons and \ValidateEmpty,
-% this is not notably different then the corresponding generation rule,
-% \RuleLiteral
+in practice, most attempts can be quickly discared due to matching failures.
 
 \mypara{Assignment and Variables}
 As mentioned above,
 \ValidateAssignment
 takes a binding
 $(\lab \Longleftarrow p(args, \lab)) \mapsto e$
-but does not really do an assignment,
-as this will be handled when we use the variable \lab.
+but does not actually assign a value to \lab yet,
+this will instead be handled when we use the variable.
 This is because we want to put off assigning variables
 in order to better align them to the concrete expression
 (we will see how this works shortly when discussing \ValidateVarTwo.)
@@ -117,9 +110,8 @@ Also as discussed above,
 we apply generation \gens to all the arguments $args$,
 obtaining values $args'$
 and we store $p(args')$ in the constraint store.
-This will allow us to check that,
-when we \textit{do} assign \lab a value,
-that value satisfies the constraint.
+That way when we \textit{do} assign \lab a value, 
+we can verify that the value satisfies the constraint.
 Recall that we also forbid the arguments from binding new variables,
 or using variables bound in the expression being validated--
 as such the input environment to \gens will be exactly the same as the environment output from \gens
@@ -130,7 +122,7 @@ handle matching labels, $v \gennedby \lab$.
 \ValidateVarOne applies if the label being matched
 is already in the environment--
 in this case,
-the rule checks that $\envget{\lab}$ is indeed $v$.
+the rule checks that $\envget{\lab} = v$.
 \ValidateVarTwo allows a label $\lab$ that is not the environment
 to match a value $x$.
 To do this, it looks up \lab along the current path in the constraint store,
@@ -138,7 +130,7 @@ $p = \predtrack_\pathvar(\lab)$ and applies this check to the possible assignmen
 $p(x)$.
 If the constraint is satisfied,
 the value is inserted in the environment to ensure that
-mapping of the label is consistent
+the label can only be validated by one value throughtout the expressions,
 (i.e. if the variable appears elsewhere in the expression, then \ValidateVarOne will be applied.)
 
 \mypara{Union}
@@ -194,17 +186,3 @@ as there are no sub-expressions following the arguments to pass this suffix onto
 (Note that a use of the \ValidateApplication rule is typically
 going to occur as either the root of a tree,
 or a subtree following directly from matching a list head in \ValidateCons.)
-
-% \bill{Somewhere note that predicates not usable in output}
-
-% \par Validation happens slightly different than generation.
-% Firstly, there are no constraints on variables during the validation phase.
-% The purpose of validation is, given a symbolic expression and a list, to determine if
-% it is possible (following the rules of generation) that the symbolic expression could
-% generate the list (i.e $\forall e, xs. e \gens xs \Longleftrightarrow xs \gennedby e$).
-% When we come across a label that has no value, we must try every value that label could
-% take and check if one of them lets the output match the expression. If it can, we say the
-% list was validated by the expression.
-
-
-
