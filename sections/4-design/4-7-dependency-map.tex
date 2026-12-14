@@ -11,10 +11,6 @@ As also discussed when considering scope,
 the value of a variable may depend on the value of surrounding variables.
 In particular, this happens when a variable is assigned inside a Kleene closure.
 For example the expression $a \asgnarrow (b \asgnarrow b)*_{a}$ will match any list of elements. 
-% The elements won't necessarily all be equal even though they were all matched against $b$,
-% because $b$ is bound within the Kleene closure,
-% and is allowed to take on different values depending on which iteration $a$ we are on.
-% Thus the value of $b$ \textit{depends on} $a$.
 If we use $a$ as a label on multiple Kleene closures,
 and $b$ within each closure,
 the values for $b$ all correspond on each iteration.
@@ -26,9 +22,6 @@ and the \textit{environment} is where we actually store the runtime values.
 % This is why we use the context so that $b$ can take on a different value for each iteration of $a$.
 
 \mypara{Dependency Map} 
-% In a symbolic expression we sometimes see variables defined in the context of other variables.
-% This primarily happens when a variable is declared inside a Kleene closure. 
-% However, if $b$ is referenced without $a$ being in context, it becomes ambiguous which $b$ should be used.
 To track dependencies between variables, we introduce the \textit{dependency map} $\deps$. 
 The dependency map is a mapping that keeps track of which variable's runtime values
 can vary based on Kleene closure labels.
