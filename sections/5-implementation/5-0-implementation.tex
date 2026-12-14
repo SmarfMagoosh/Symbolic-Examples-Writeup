@@ -1,5 +1,5 @@
 \section{Implementation}
-\input{sections/figures/test2-eq}
+\input{sections/figures/test-eq}
 We implement our property-based testing approach
 in \ourDSL, an eDSL for Haskell.
 The eDSL provides a functions \hskin{test}
@@ -18,7 +18,7 @@ more complicated structures (i.e. lists.)
 
 We now consider how this works,
  considering the \hskin{test} function in particular
-The type of \hskin{test} is shown in Figure~\ref{fig:test2-eq}.
+The type of \hskin{test} is shown in Figure~\ref{fig:test-eq}.
 This type involves GADTs and TypeFamilies,
 two advanced Haskell type features .
 (Note \ourDSL can be \textit{used} without an understanding of GADTs, or type families
@@ -43,6 +43,3 @@ and elaborate on how they are used in \ourDSL.
 \input{sections/5-implementation/5-5-listlike-typeclass.tex}
 
 \input{sections/5-implementation/5-6-implementation-primes.tex}
-
-% \bill{Applicability to other languages!! Dynamic typing? Statically typed but no GADTs?}
-

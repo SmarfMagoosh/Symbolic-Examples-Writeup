@@ -1,24 +1,39 @@
-\subsection{FnType and Asts List}
+\subsection{FnType, Asts, NestedLists}
+\par The other place where GADTs and type families are needed is when applying generated values to functions. 
+Since a function could take any number of arbitrary predicates, 
+
 \par The other place where GADTs and type families are needed is for applying constructors to core expression arguments.
 In order for the typechecker to allow this, it needs to know the type of the constructor 
 (i.e what arguments it needs for construction and what the result of the construction is).
 Since the constructor could take an arbitrary number of arguments, 
-its type has to be computed with a type family (see figure~\ref{fig:fntype}).
-\bill{Add some more intuition here about what \hskin{FnType} is. Also, be careful to put code constructs in \\hskin.  \hskin{FnType}, not FnType.}
-The FnType is parametrized with $\mathit{args}$ and $r$ where $\mathit{args}$ is a list of $n$ and $a$ pairs describing
-the depths and root element type of each argument in order, and $r$ is result type.
-For example, the list cons constructor has type \code{FnType [(0, Int), (1, Int)] (NestedList 1 Int)}. 
-To get its actual type, the typechecker applies the FnType rules to get \code{(NestedList 0 Int) -> (NestedList 1 Int) -> (NestedList 1 Int)}.
-Then it applies the NestedList rules to get the final computed type of \hskin{Int -> [Int] -> [Int]}.
+its type must be computed with a type family (see figure~\ref{fig:fntype}).
+
+The \hskin{FnType} is parametrized with $\mathit{args}$ and $r$ where $\mathit{args}$ is a type-level list of $n$ and $a$ pairs.
+Any type can be descibed as a \hskin|NestedList n a| (since $n$ could be $0$), so $\mathit{args}$ represents the arguments of the function
+in order when represented as a \hskin|NestedList|. $r$ is the return type of the function (i.e after all arguments have been applied).
+
+For example, the list cons constructor has the encoded type \hskin|FnType [(0, Int), (1, Int)] (NestedList 1 Int)|. 
+During compilation, the typechecker applies the \hskin|FnType| rules to compute its type in terms of \hskin|NestedList|.
+Then it applies the rules of \hskin|NestedList| to compute its final runtime type. That process looks something like this
+\begin{align*}
+	\texttt{FnType [(0, Int), (1, Int)] (NestedList 1 Int)} &\leftarrow \\
+	\texttt{NestedList 0 Int -> FnType [(1, Int)] (NestedList 1 Int)} &\leftarrow \\
+	\texttt{NestedList 0 Int -> NestedList 1 Int -> FnType [] (NestedList 1 Int)} &\leftarrow \\
+	\texttt{NestedList 0 Int -> NestedList 1 Int -> NestedList 1 Int} &\leftarrow \\
+	\texttt{Int -> [Int] -> [Int]}
+\end{align*}
 
 This type family is used in conjunction with the Asts List GADT (see Figure~\ref{fig:nestedlist}) to fully realize this functionality.
-\bill{Again, needs more intuition. Also wonder if it could have a better name?}
-The Asts GADT has only one type parameter. That parameter is a type-level list of type-level tuples. Each tuple contains the $n$
-and $a$ of each Ast in order.
-This means that the the constructor for data can look like this:
+Similarly to \hskin|FnType|, \hskin|Asts| is parametrized with $\mathit{args}$ which exactly as described previously.
+If one \hskin|Ast n a| represents an argument of type \hskin|NestedList n a|, then the \hskin|Asts| GADT represents a list of
+arguments that can be generated and then passed to a function in order.
+This means that we can define the constructor for \hskin|Data| like this:
+
 \codeln{Data :: FnType args a -> Asts args -> Ast 0 a}
-Since the $\mathit{args}$ from FnType and the Asts list are the same, the typechecker knows that when the elements of the list
-are used to generate values, those values can be passed to the function in order.
+
+Since the GADT ensures that the $\mathit{args}$ that parametrize the \hskin|FnType| and \hskin|Asts| are the same, the typechecker can
+deduce that \ourDSL can generate values from the \hskin|Asts| list and pass them to the \hskin|FnType| function in the order
+they were generated to get a value of type $a$ (hence the \hskin|Data| constructore return \hskin|Ast 0 a|.) 
 
 \input{sections/figures/fntype.tex}
 \input{sections/figures/astslist.tex}

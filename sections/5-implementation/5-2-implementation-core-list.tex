@@ -56,3 +56,15 @@ from incorrect arguments to tests.
 % Through the rules of the type family function it deduces \codeln{NestedList 0 Int = Int.}
 % Since it knows $i$ is an Int it can safely pass it to the list cons function and repeat the process for the second expression.
 
+% \mypara{ListLike}
+% Due to the nature of \ourDSL's interpretation of symbolic expressions, it primarily generates and validates lists. 
+% However we would like to be able to write tests for many different data structures. In order to allow this, we implemented a type class
+% called ``ListLike v n a t.'' The purpose of this typeclass is to convert variables of type $v$ to type $t$ (where \hskin|t ~ NestedList n a|)
+% and vice versa. Here is the definition
+
+% \begin{smallhskcode}
+% class t ~ NestedList n a => ListLike v n a t | v -> n a t where
+%     fromList :: t -> v
+%     toList :: v -> t
+% \end{smallhskcode}
+

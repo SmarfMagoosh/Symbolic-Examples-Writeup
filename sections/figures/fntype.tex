@@ -1,8 +1,8 @@
 \begin{figure}
     \begin{hskcode}
-    type family FnType (args :: [(Nat, Type)]) r where
+    type family FnType (vs :: [Type]) r where
         FnType '[] r = r
-        FnType ('(n, a) ': xs) r = NestedList n a -> FnType xs r
+        FnType ('x ': xs) r = x -> FnType xs r
     \end{hskcode}
     \caption{Haskell code for the FnType}
     \label{fig:fntype}

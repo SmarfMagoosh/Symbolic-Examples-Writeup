@@ -62,22 +62,23 @@ $x$ may be used anywhere to the right of the binding,
 as long as point~\ref{item:kleene-union} is obeyed.
 \end{enumerate}
 
-\bill{Can we formalize the kleene-union context in a figure? I.e. actually show the function definition?}
-\evan{we could but I think it would be much better if we just reworded this section with more clear verbiage}
+\bill{Can we formalize the kleene-union context in a figure? I.e. actually show the function definition? \\}
+\evan{we could but I think it would be much better if we just reworded this section with more clear verbiage. \\}
 
+
+\evan{here is my version \\}
 During generation and validation, we keep track of the set of all labels on
 kleene-closures and unions that syntactically surround the current point in an expression; we call this
 set the ``context.''
 When we encounter a bind operator, we call the current context the ``dependencies'' of the label (\lab) being bound.
-As mentioned in point~\ref{item:kleene-union}, in order for \lab to be used in a subsequent expression,
+As mentioned in point~\ref{item:kleene-union}, in order for \lab to be used in any expression,
 the context at the current point of evaluation must have definitions for every label in \lab's dependencies.
-Intuitively, when \lab was bound and had a value assigned to it, the entry in the environment was accompanied with a value
+Intuitively, when \lab was bound and had a value assigned to it, the entry for \lab in the environment was accompanied with a value
 for each label in \lab's dependencies. It then follows that in order to refer to that value sometime later, the context must
-contain values for the dependencies so that \ourDSL knows which iteration of \lab to pick.
-
-We write $\kub{c}{\lab}$ 
+contain values for each of the dependencies so that \ourDSL knows which iteration of \lab to pick.
 
 
+\evan{which means we can delete this \\}
 Point~\ref{item:kleene-union} clearly requires more explanation.
 The \textit{Kleene-union context} is the set of all labels
 on Kleene closures and unions that syntactically surround
@@ -85,6 +86,8 @@ a particular point in an expression.
 We write $\kub{c}{\lab}$
 to refer to the Kleene-union context at the point where label $\lab$ is bound in core language expression $c$ (i.e, \lab's dependencies),
 and write $\kuv{c}{\lab}$ to refer to the context at the point where label $\lab$ is referred to as a variable in $c$.
+
+\evan{and then continue to this example (changing words as necessary)\\}
 For example, if we say that $c$ is (to simplify the expression, we assume that $a$ and $b$ are in scope)
 \[
 ((x \Longleftarrow \mathit{True}) \asgnarrow x) |_a ((y \Longleftarrow \mathit{True}) \asgnarrow y*_b)

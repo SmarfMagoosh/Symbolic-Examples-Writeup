@@ -11,13 +11,16 @@ class t ~ NestedList n a => ListLike v n a t | v -> n a t where
     fromList :: t -> v
     toList :: v -> t
 
+-- Trivial instance of ListLike typeclass
 instance ListLike Int Zero Int Int where
         fromList = id
         toList = id
 
-instance (ListLike v n a t) => ListLike [v] (Succ n) a [t] where
-        fromList = map fromList
-        toList = map toList
+-- Non-trivial instance of ListLike typclass
+instance (ListLike k1 n1 a1 k2, Ord k1, Ord a1, ListLike v1 n2 a2 v2) => ListLike (Map k1 v1) (Succ Zero) (k2, v2) [(k2, v2)]  where
+    fromList m = Map.fromList (map (bimap fromList fromList) m)
+    toList m = map (bimap toList toList) (Map.toList m)
+
     \end{smallhskcode}
     \caption{\hskin{ListLike} definition and examples}
     \label{fig:listlike-qq}
@@ -26,5 +29,3 @@ instance (ListLike v n a t) => ListLike [v] (Succ n) a [t] where
 The typeclass includes 4 type parameters; $v$, $n$, $a$, and $t$. $v$ is the type we are converting from, 
 $t$ is the type we are converting to. $t$ functionally defines $n$ and $a$ since, by the definition, \hskin{t ~ NestedList n a}.
 However they need to be included as type parameters so that GHC can definitively know what $n$ and $a$ are.
-
-\bill{Give an example of the \hskin{ListLike} class, maybe for \hskin{Map}}

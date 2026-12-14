@@ -3,19 +3,20 @@
 
 Once we have a run a function on randomly generated inputs,
 we must \textit{validate} that the function's output
-matches the output symbolic expression.
+is matched by the output's symbolic expression.
 We define a relation
 $\valinp xs \gennedby e \gennedarrow ys, \valout$,
-such that $xs$ is a concrete list and $e$ is a symbolic expression
-that we try to match to a \textit{prefix} of $xs$.
+such that $xs$ is a concrete value and $e$ is a symbolic expression.
+\ourDSL will try to match to a \textit{prefix} of $xs$.
+Note that in the case where $xs$ is some non-list value,
+\ourDSL will try to match the whole expression, rather than just a prefix.
 (We will discuss the additional $\predtrack$ parameter further on in this section.)
-$ys$ is then the \textit{suffix} of $xs$ that was not matched to $e$.
-Another way of looking at this
-is that
+$ys$ is then the \textit{suffix} of $xs$ that was not matched by $e$.
+Another way of looking at this is that
 $\valinp xs \gennedby e \gennedarrow ys, \valout$
-says that there is some $xs'$ such that $xs = xs' :++ ys$,
-and $xs'$ matches the symbolic expression $e$.
-This allows ``chaining'' together validation steps.
+determines that there is some $xs'$ such that $xs = xs' :++ ys$,
+and $xs'$ \textit{completely} matches the symbolic expression $e$ with.
+This allows ``chaining'' together multiple validation steps.
 For example, consider checking if some concrete list $xs$ matches a symbolic expression
 $(r_1 \concat r_2) \concat r_3$.
 We would first check if, for some $ys$
@@ -27,24 +28,27 @@ if and only if $zs$ is the empty list, i.e.
 \textit{every value} of $xs$ was matched to the symbolic expression,
 with no suffix left over.
 
-
 Figure~\ref{fig:validation-rules} formalizes the validation rules.
 Note that the actual operation of the validation rules is quite different from that of the generation rules.
 During generation,
 we randomly generate values at each binding and make use of those values later in constructing
 a list.
-During validation, we instead search for \textit{any} instantiation of bound variables
-that will allow the match to succeed.
-This requires delaying instantiation of variables until they are \textit{used},
-and can be determined to correspond to some concrete expression.
-In some cases, we must explore multiple possible matches
-(for example, both branches of a union.)
-This in reflected in the fact that the rules are \textit{not} entirely syntax-directed--
-in the case that multiple rules apply,
+That is to say, we determine a labels value as soon as it is introduced.
+During validation, we delay knowing the exact value of label until it is actually used (rather than when it
+is bound). This is because presumably, the labels value is already determined by the value we're trying to
+match. \ourDSL just needs to solve for what value that is, and make sure it conforms to any constraints that
+were specified for the label at its bind.
+In order to solve for some values, \ourDSL must sometimes explore multiple possible paths.
+For instance, if it encounters a union and doesn't have a value for the label on it, it must try to
+match both the left and the right side. In the case of a Kleene closure it may have to figure out
+how many times the pattern is supposed to be repeated.
+This in reflected in the fact that the rules are \textit{not} entirely syntax-directed.
+In the case that multiple rules may apply,
 the validator tries applying all of them,
 in sequence,
-until either (1) it finds a rule application that allows the match to succeed
-or, (2) all possible rules, and thus the test as a whole, fail.
+until it either finds a rule application that allows the match to succeed
+(and saves all values that allowed it in the environment), 
+or all possible rules, and thus the test as a whole, fails.
 
 \mypara{Constraint Store}
 Because we are deferring binding of variables until the variable is used,

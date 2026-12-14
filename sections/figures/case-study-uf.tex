@@ -1,7 +1,10 @@
+% TODO: maybe eliminate
 \begin{figure}
     \begin{smallhskcode}
-ufUnion = test (union) [ex| { x { (y /= x) -> y } }
-                        { [.*]*[ .* x .* ][.*]*[ .* y .* ][.*]* } 
+ufUnion = test "UnionFind: union"
+    (union :: Int -> Int -> UnionFind Int -> UnionFind Int ) 
+        [ex| { x { (y => ne x) -> y } }
+        { [.*]*[ .* x .* ][.*]*[ .* y .* ][.*]* } 
                           == { [.*]*[(.* x .* y .*) | (.* y .* x .*)][.*]* } |]
     \end{smallhskcode}
     \caption{\hskin{union} test in \ourDSL}

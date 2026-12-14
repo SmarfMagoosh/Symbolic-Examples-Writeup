@@ -1,16 +1,19 @@
 \begin{figure}
     \begin{subfigure}[t]{1\linewidth}
         \begin{smallhskcode}
-appendTest = test (++) [ex| { b*{a} } { d*{c} } == { b*{a} d*{c} } |]
+appendTest = test "List: append"
+    ((++) :: [Int] -> [Int] -> [Int])
+    [ex| { b*{a} } { d*{c} } == { b*{a} d*{c} } |]
         \end{smallhskcode}
         \caption{\hskin{append}}
         \label{fig:list-append-ex}
     \end{subfigure}
 
-\begin{subfigure}[t]{1\linewidth}
+    \begin{subfigure}[t]{1\linewidth}
         \begin{smallhskcode}
-filterTest = test (\x -> filter (/= x))
-                    [ex| x { (x |{b} (y /= x))*{n} } == { ([] |{b} y)*{n} } |]
+filterTest = test "List: filter not equals test"
+    (filter . (/=) :: Int -> [Int] -> [Int])
+    [ex| x { (x |{b} (y => ne x))*{n} } == { ([] |{b} y)*{n} } |]
         \end{smallhskcode}
         \caption{\hskin{filter}}
         \label{fig:list-filter-ex}

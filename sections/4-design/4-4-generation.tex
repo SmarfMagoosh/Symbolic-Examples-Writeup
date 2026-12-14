@@ -3,73 +3,78 @@
 \input{sections/figures/generation-rules}
 
 \par 
-We now consider generating random input values from symbolic expressions. 
+Symbolic expressions represent values,
+We now consider how \ourDSL transforms a representation of a value into a random
+concrete value represented by the expression.
 To do this, we define an operator $\inp \lab \gens x, \zout$. 
-Figure~\ref{fig:generation-rules}
-shows the generation rules.
+Figure~\ref{fig:generation-rules} shows the rules for generation.
 
 \mypara{Lists Constructors}
 \RuleEmpty, \RuleCons, and \RuleConcat
-structurally match on a symbolic list,
-recursively generating a concrete list's subcomponents,
-and then appropriately composing those subcomponents together.
+structurally represent (and likewise generate) operations for building
+a list.
 \RuleEmpty is the simplest of these,
 simply saying that an empty list
 can only generate an empty list
 ($\inp \nil \gens \nil, \zout$.)
+
+The other two recursively generate subcomponents of the expression
+and compose them appropriately (\RuleCons with \concs, and \RuleConcat with \concat)
+into a value.
+
 \RuleCons generates a single element
 for the head of the list
 and generates the tail of the list,
 and composes them with \cons.
-Finally, \RuleConcat generates
+\RuleConcat generates
 two separate lists,
 and concatenates them together with \concat.
 
-
-% \mypara{Literals}
-% \RuleLiteral matches on a specific literal--
-% in a similar fashion to \RuleEmpty,
-% this rule simply straightforwardly says that a literal 
-% can only generate exactly that literal.
+\mypara{Literals}
+-- TODO: add rule for this to genratione?
+\RuleLiteral is similar to \RuleEmpty in that
+it will always generate the same value.
+In the case of \RuleLiteral, that value is
+the one enclosed by the angle brackets.
 
 \mypara{Assignment and Variables}
-\RuleAssign
-handles binding of a new label,
+\RuleAssign binds a new label,
 $(\lab \Longleftarrow p(args, \lab)) \mapsto e$.
-To do this,
-it repeatedly generates arbitrary values of the appropriate type,
-until it finds a value that satisfies the constraint $p(args, \lab)$.
-Once such a value is found,
-the label is bound and returned in a new environment,
+It starts by generating an arbitrary value that satisfies all of the constraints
+specified by $p(args, \lab)$.
+Once such a value is found, the label is bound to that value producing a new
+environment,
 $\outw{\lab}{x}$.
-Given a label appearing in the expression,
-\RuleVariable then allows looking up that label in the environment,
-and generating the mapped-to value.
+Now \RuleVariable, \RuleStar, \RuleUnionLeft, and \RuleUnionRight
+can use the label from the bind to refer to the generated value.
 
 \mypara{Union}
 \RuleUnionLeft and \RuleUnionRight
 handle the $|_\lab$ operator.
-Note that which rule applies
-is based on the (previously randomly chosen)
-value of $\lab$,
-hence getting us an (indirectly) non-deterministic choice.
+Note that the path chosen is determined by the parity of
+the randomly chosen value for $\lab$ when it was bound.
+That is to say, once the value for $\lab$ was chosen, the result of this
+expression is non-deterministic since the same path will always be picked.
 
 \mypara{Kleene Closure}
 \RuleStar handles Kleene closures, $r*_\lab$.
-To do this, it looks up $\envget{\lab} = n$ in the environment,
-and then recursive applies \gens to generate $n$ lists that match $r$,
+Similar to the rules for unions, it looks up $\envget{\lab} = n$ to get
+the value generated for the label. It then generates a value from the enclosed
+expression ($r$) $n$ times
 i.e.
 $\forall 0 \leq i < n . (\env_{i}, \pathput{\lab}{i}) r \gens xs_i, \env_{i + }$.
-Note that (1) the environment is threaded through all these calls,
-to ensure that we record all variable bindings performed within each regular expression
-and (2) as covered in our description of the path in Section~\ref{sec:mappings},
-this is the one place in the rules where we \textit{modify} the path,
-by, on each iteration, setting the label \lab to point to the current iteration count $i$.
-The lists returned by all iterations of the Kleene closure are concatenated (via a \textit{concat} function)
-into a single list.
+Each time it generates, it threads
+the environment through the process since generation could modify it if $r$ contains a bind, 
+and those modifications need to be tracked and propogated.
+Additionally, as covered in our description of the path in Section~\ref{sec:mappings},
+this is the one place in the rules where we \textit{modify} the path.
+In each generation of $r$, the path sets $\lab$ to the current iteration count $i$.
+The result of each generation is then concatenated into a single list, and that value it returned.
+Note that in order for concatenation to be applied here, $r$ must have a depth greater than 0,
+this is enforced during translation from the surface language to the core language.
 
 \mypara{Apply}
-\RuleApply allows data constructors to be applied to symbolic expression arguments.
-To do this, all symbolic expressions representing the arguments
-must be used to generate values.
-The data constructor can then be applied to those values in order to produce an output.
+\RuleApply allows data constructors to be applied to arguments generated from symbolic expressions.
+This operation is performed by simply generating a value from each representation of an argument
+and then applying the given data constructor to those arguments. The value after application is
+then returned.

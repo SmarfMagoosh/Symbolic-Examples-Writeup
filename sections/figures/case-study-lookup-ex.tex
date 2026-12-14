@@ -1,8 +1,25 @@
 \begin{figure}
-    \begin{smallhskcode}
-lookupTest = test (lookup)
-            [ex| k { <((./= k), .)>* <(k,v)> <((. /= k), .)>* } == { <Just v> } |]
-\end{smallhskcode}
+    \begin{subfigure}[t]{1\linewidth}
+        \begin{smallhskcode}
+lookupTest = test "Map: lookup with element"
+    (lookup :: Int -> Map Int Int -> Maybe Int)
+    [ex| k { <({. => ne k}, .)>* <(k, v)> <({. => ne k}, .)>* }
+	    == { <Just v> } |]
+        \end{smallhskcode}
+        \caption{\hskin{append}}
+        \label{fig:lookup-test-we}
+    \end{subfigure}
+
+    \begin{subfigure}[t]{1\linewidth}
+        \begin{smallhskcode}
+lookupTest = test "Map: lookup without element"
+    (lookup :: Int -> Map Int Int -> Maybe Int)
+    [ex| k { <({. => ne k}, .)>* }
+	    == { <Nothing> } |]
+        \end{smallhskcode}
+        \caption{\hskin{append}}
+        \label{fig:list-append-ex}
+    \end{subfigure}    
     \caption{\hskin{lookup} test in \ourDSL}
     \label{fig:lookup-test}
 \end{figure}

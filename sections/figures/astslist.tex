@@ -1,8 +1,8 @@
 \begin{figure}
     \begin{hskcode}
-    data Asts (args :: [(Nat, Type)]) where
+    data Asts (args :: [(Nat, Type)]) vs where
         AstsN     :: Asts '[]
-        (::>)     :: Ast n a -> Asts xs -> Asts ('(n, a) ': xs)
+        (::>)     :: ListLike v n a t => Ast n a -> Asts xs vs -> Asts ('(n, a) ': xs) (v ': vs)
     \end{hskcode}
     \caption{Haskell code for the Asts GADT}
     \label{fig:nestedlist}
