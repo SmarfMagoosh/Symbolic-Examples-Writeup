@@ -1,14 +1,23 @@
 \subsection{Extending QuickCheck}
-\par Since \ourDSL's internal generator is the same as QuickCheck's \bill{This feels like it comes out of no where- we haven't said that \ourDSL uses the same internal generator as QuickCheck, or even what ``internal generator'' would mean.},
-it is usable as an
-    extension of QuickCheck. This is enabled by two further \textit{QuasiQuoters} that
-    each parse in their own syntax and translate it into code that can be used in QuickCheck tests.
+\par \ourDSL's generator works by using a monad transformer.
+The transformer allows us to thread the environment throughout the process (updating it as necessary) while also
+using a separate monad to generate values.
+When decided how \ourDSL should generate values, we decided to simply use
+QuickCheck's \hskin{Gen} monad.
+Not only is the \hskin{Gen} monad already well known and easy to use,
+but using it would also mean that it is possible for \ourDSL to act as
+an extension of QuickCheck in some ways.
 
-\par The first new \textit{QuasiQuoter} we introduce is \hskin{[arb| <constructor> <type> = <symbolic expression> |]}.
+\par On top of \ourDSL's built in testing function, we also implemented 2 additional ways to use it
+both of which can be used in conjunction with QuickCheck.
+
+\par The first addition is a new \textit{QuasiQuoter}. 
+    This new QuasiQuoter is called ``arb'' and is formatted like so: \hskin{[arb| <constructor> <type> = <symbolic expression> |]}.
     During compilation, it reads the string and adds 2 top-level declarations. First, it introduces a \hskin{newtype}
-    declaration. The name of the new type is \hskin{<constructor>}, and it wraps a value of the \hskin{<type>}. Second, the quasiquoter
-    introduces
-    an instance of QuickCheck's \hskin{Arbitrary} typeclass for this new type. The instance's \hskin{arbitrary} method generates 
+    declaration. The name of the new type is the constructor specified in the quasiquote.
+    The newtype is constructued with a value of the same type specified in the quasiquote.
+    The second declaration is an instance of QuickCheck's \hskin{Arbitrary} typeclass for the declared \hskin{newtype}.
+    The instance's \hskin{arbitrary} method generates 
     a value from the provided symbolic expression in the same way that \ourDSL does.
     This allows users to use symbolic expressions to tell QuickCheck how to generate values rather than having to write \hskin{Arbitrary}
     instances manually.
@@ -16,7 +25,8 @@ it is usable as an
 
 \begin{figure}
     \begin{smallhskcode}
-[arb| SameElem [Int] = x -> x* |]
+-- generate a list where all elements are equal
+[arb| SameElem [Int] = x -> (x*) |]
 
 allSame :: [Int] -> Bool            main :: IO ()
 allSame (x:xs) = all (==x) xs       main = quickCheck (\SameElem xs -> allSame xs)
@@ -30,19 +40,41 @@ allSame (x:xs) = all (==x) xs       main = quickCheck (\SameElem xs -> allSame x
 compose x y = x : y : []
 [qc| composeTest :: {x => gt <0>} -> x :: Int -> x :: Int -> x x :: [Int] |]
 composeTest (ComposeTest (x, y) f) = x > 0 && x == y & f (compose x y)
+
+main :: IO ()
+main = quickCheck composeTest
     \end{smallhskcode}
     \caption{\hskin{qc QQ example}}
     \label{fig:qc-qq}
 \end{figure}
 
-\par The second \textit{QuasiQuoter} we introduce is \hskin{[|qc| <name> :: (<smybolic expression> :: <type> ->)+ <smybolic expression> :: <type> |]}.
+\par The second new addition is also a \textit{QuasiQuoter}.
+    Its called ``qc'' and is formatted like so: \hskin{[|qc| <name> :: (<smybolic expression> :: <type> ->)+ <smybolic expression> :: <type> |]}.
     It functions similarly to \hskin{arb} in terms of what declarations are added, but is much more detailed in the exact output.
-    This one interprets the name as both the name of a function and a newtype (lowercased and uppercased respectively). It interprets
-    each expression-type pair except the last as arguments for the testing function. The last pair is for the output of the testing function.
-    The newtype that is declared wraps a singular tuple that contains each of the arguments in order as well as a function that takes the
-    provided output type as input and returns a bool.
-\par The arbitrary instance for this newtype generates a value for each argument using \ourDSL's generation function and wraps each value in a tuple.
-    Then it partially applies arguments to \ourDSL's validation function and passes that as the new type's function argument. This allows
-    the user to perform property-based tests the way that we designed while using syntax they are more familiar with. It also allows for the
-    possibility of adding extra checks before passing the values to the testing function and then the validation functions.
+    This one interprets the name as both the name of a function and a newtype (lowercased and uppercased respectively). 
+    It then pairs the repeated types and expressions together. Each pair (except the last) becomes a description for the
+    testing function's inputs (similar to how the \hskin{ex} quasiquoter works).
+    The last pair becomes the description for the testing function's output.
+    
+    The newtype that is declared is constructed with a singular tuple that contains each of the arguments in order 
+    as well as a function that takes the provided output type as input and returns a bool.
+    The function can be thought of as \ourDSL's \hskin{validate} function. It will validate the computed output
+    against the core expression for the output from the quasiquoter.
+
+    If we consider the example in Figure~\ref{fig:qc-qq}, the quasi quote will add the following newtype
+
+\begin{smallhskcode}
+data ComposeTest = ComposeTest (Int, Int) ([Int] -> Bool)
+\end{smallhskcode}
+
+
+\par It will also add an arbitrary instance for this new type. Each item in the tuple will be generated by the correspnding
+    symbolic expression provided in the quasiquote. The function will be generated by partially applying \ourDSL's \hskin{validate}
+    function with all the necessary environment variables and the symbolic expression provided for the output.
+
+\par With a value generated like this, the programmer can perform a regular \ourDSL test by applying the testing function to the
+    arguments from the tuple and then applying the generated validate function to the output. However they can also include
+    any additional conditions they want as part of the test.
+    This allows the user to perform property-based tests the way that we designed while using syntax they are more familiar with. 
+    It also allows for the possibility of adding extra checks before passing the values to the testing function and then the validation functions.
     An example is shown in Figure~\ref{fig:qc-qq}
