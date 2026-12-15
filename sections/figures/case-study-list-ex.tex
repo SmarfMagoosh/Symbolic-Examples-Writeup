@@ -3,7 +3,9 @@
         \begin{smallhskcode}
 appendTest = test "List: append"
     ((++) :: [Int] -> [Int] -> [Int])
-    [ex| { b*{a} } { d*{c} } == { b*{a} d*{c} } |]
+    [ex| { b*{a} } 
+    { d*{c} } 
+        == { b*{a} d*{c} } |]
         \end{smallhskcode}
         \caption{\hskin{append}}
         \label{fig:list-append-ex}
@@ -11,9 +13,24 @@ appendTest = test "List: append"
 
     \begin{subfigure}[t]{1\linewidth}
         \begin{smallhskcode}
-filterTest = test "List: filter not equals test"
-    (filter . (/=) :: Int -> [Int] -> [Int])
-    [ex| x { (x |{b} (y => ne x))*{n} } == { ([] |{b} y)*{n} } |]
+filterTest = test "List: map fst"
+    (map fst :: [(Int, Int)] -> [Int])
+    [ex| { <(x, y)>*{n} } 
+        == { x*{n} } |]
+        \end{smallhskcode}
+        \caption{\hskin{filter}}
+        \label{fig:list-map-ex}
+    \end{subfigure}
+
+    \begin{subfigure}[t]{1\linewidth}
+        \begin{smallhskcode}
+filterTest = test "List: filter with some predicate"
+    myPred :: Int -> Bool
+    myPred = -- some arbitrary predicate
+    notMyPred = not . myPred
+    (filter myPred :: [Int] -> [Int])
+    [ex| { ({x => myPred} -> x) |{b} ({y => notMyPred} -> y) } 
+        == { ([x] |{b} [])*{n} } |]
         \end{smallhskcode}
         \caption{\hskin{filter}}
         \label{fig:list-filter-ex}

@@ -4,16 +4,15 @@ In this section, we discuss some case studies in which we applied
 \ourDSL to a variety of data structures.
 To do this we collected real-world code
 from multiple sources:
-we used 25 functions from \hskin{Data.List}
-(part of GHC's standard library)
- 14 functions from \hskin{Data.Map} (part of the widely used \texttt{containers} package)
-and 3 from a \hskin{Union-Find} data structure
-implemented as part of an academic Haskell project~\cite{hallahan2019lazy}
-following the basic design of~\cite{conchon2007persistent}.
+we used 45 functions from \hskin{Data.List} (part of GHC's standard library)
+and 32 functions from \hskin{Data.Map} (part of the widely used \texttt{containers} package).
+% and 3 from a \hskin{Union-Find} data structure
+% implemented as part of an academic Haskell project~\cite{hallahan2019lazy}
+% following the basic design of~\cite{conchon2007persistent}.
 
 \input{sections/figures/case-study-list-ex.tex}
 \mypara{List}
-We wrote 25 \ourDSL tests for \texttt{Data.List},
+We wrote 45 \ourDSL tests for \texttt{Data.List},
 each involving a single function from the library.
 The \hskin{zip} test, from the motivating example (Section~\ref{sec:motivating-example}),
 is one example of a test for this library.
@@ -26,7 +25,7 @@ is shown in Figure~\ref{fig:list-append-ex}.
 In the \hskin{(++)} example, the first symbolic example, \hskin;[ex| b*{a} |];,
 is the symbolic expression for the 
 first input to \hskin{(++)}, generating a random list of integers of length a. 
-Similarly, the third argument \hskin;[ex| d*{c} |]; generates a random list 
+Similarly, the second expression \hskin;[ex| d*{c} |]; generates a random list 
 of integers of length c. Lastly, the symbolic expression \hskin;[ex| b*{a} d*{c} |]; 
 stands for the concatenated output of these two lists. 
 \ourDSL generates random inputs for input symbolic expressions and 
@@ -36,32 +35,36 @@ It then compares the output against the output symbolic expression.
 \mypara{Higher-order functions}
 \ourDSL currently does not possess a way to generate arbitrary functions, so testing a high order function on arbitrary inputs is impossible. 
 However, it is possible to test high order functions through partial application. 
-For example, consider the test in Figure~\ref{fig:list-filter-ex}.
-The filter function accepts a predicate as its first argument and a list as its second, and returns a list containing only the elements where the predicate is true.
-To test this with
-\ourDSL,
-we apply \hskin{filter}
-in a lambda \hskin{\x -> filter (/= x)}.
-This fixes filter to removing some specific element,
-but allows the symbolic test to vary that element,
-and vary the actual list that is passed in.
-We can then specify precisely what the output
-should be relatively to the input:
-we use a labeled union to
-select including either an \hskin{x}
-or a not-equal-to-\hskin{x} element in the list,
-\hskin+(x |{b} (y /= x))*{n}+.
-We then can specify
-that in the output list, all the \hskin{x}s
-should be missing, and all other elements should be present,
-\hskin+([] |{b} y)*{n}+.
-% This is obviously not a proper high order function since none of the arguments are functions themselves,
-% however we can still test the implementation of a high order function, filter in this case, by predetermining what the function arguments should be
-% and accepting extra arguments that we can randomly generate to construct them.
+For example, consider the test in Figure~\ref{fig:list-map-ex}.
+The map functions accepts a function that will transform each element of the list that is passed as map's second argument,
+it returns a list where each element of the input list has has the input function applied to it.
+To test this with \ourDSL, we partially apply \hskin{map} to \hskin{fst} (which returns the first element of a tuple).
+This means that map will accept a list of some tuples, and return a list that contains only the first elements of those tuples.
+We can then precisely specify what the remaining input and output should look like.
+
+\par Since \ourDSL does support arbitrary predicate in a bind, it is easier to write tests for some high-order functions if
+it accepts a predicate as an argument (rather than an arbitrary function). For example,
+consider the test in Figure~\ref{fig:list-filter-ex}. In this figure we
+introduce some new predicate called \hskin{myPred} and its inverse \hskin{notMyPred}
+(not that the definition of \hskin{myPred} is ommitted because the exact implementation does not matter).
+
+We can then make a test for filter partially applied to \hskin{myPred} to see if it works as expected.
+We start by including a symbolic expression describing the input. The input is a list so we enclose some
+expression in a labeled kleene-closure. Inside the kleene-closure we use a labeled union to select either
+an element ``x'' that satisfies the arbitrary predicate, or some ``y'' that doesn't.
+
+We can then specify the output list with \hskin+[ex| { ([x] |{b} [])*{n} } |]+.
+As this list gets built, each time we picked an element that satisfies the predicate ($x$ on the left side of $b$),
+we include that element in the output. Each time we picked ana element that \textit{doesn't} satisfy the predicate 
+($y$ on the right side of $b$) we concat the empty list (i.e $y$ on the right side of $b$).
+
+This test is a complete test for \textit{filter myPred}, but would only count as a \textit{partial} test for \hskin{filter}
+itself since not all arguments for filter were generated by \ourDSL.
  
 \input{sections/figures/case-study-lookup-ex.tex}
 \input{sections/figures/further-case-studies}
 
+% TODO:
 \mypara{Map} \label{subsec:case-studies-map}
 To test the effectiveness of \ourDSL with other data structures, 
 we also evaluated it on functions from Haskell's \hskin{Data.Map} 
@@ -97,21 +100,6 @@ and then know that the \hskin{Map} associates key \hskin{k} with value \hskin{v}
 Thus, when \hskin{lookup} is called,
 it should produce \hskin{Just v},
 matching the output symbolic expression.
-% So, in the subexpression 
-% \hskin{<((. /= k), .)>* } angled brackets perform \hskin{(,)}
-% constructor application.
-% Within the same sub-expression, \hskin{(. /= k)}
-% is actually a predicate that generates a key which is not equal to the one 
-% we are looking for.
-% Together \hskin{<((. /= k), .)>* }
-% generates the list of key-value pair 
-% that does not contain key \hskin{k}.
-% Sub-expression \hskin{<(k, v)>} 
-% generate a tuple \hskin{(k,v)}. 
-% Later, the combined result of all the 
-% sub-expressions forms the input list. Forming the symbolic 
-% expression in the mentioned way, make sure the input 
-% list contains only one such key-value pair.
 
 Figure~\ref{fig:additional-map} shows additional
 tests for \hskin{Map} functions which compute intersection and difference on keys,
@@ -120,30 +108,34 @@ which divides \hskin{m} into a \hskin{Map} of keys smaller than \hskin{k}
 and a \hskin{Map} of keys larger than \hskin{k}
 (keys that are exactly \hskin{k} are not in either \hskin{Map}.)
 
-\input{sections/figures/case-study-uf.tex}
-\mypara{Union-Find}
-We further tested \ourDSL on a union-find data structure,
-extracted from an existing academic project~\cite{hallahan2019lazy},
-and (according to a comment in the code) based on~\cite{conchon2007persistent}.
-Union-Find is a data structure for representing a collection of disjoint sets, 
-with each set being assigned one element to represent it.
-The Union-Find data structure has two primary operations, \hskin{union} and \hskin{find}.
-\hskin{union} takes two elements of the structure as parameters, and unions the two sets that they are in.
-The find operation takes one element as a parameter, and returns the representative from the set that contains it.
-You can determine if two elements are in the same set by comparing the corresponding representatives returned by \hskin{find}.
+% removed temporarily since it was the weakest case study,
+% couldn't have ListLike benefit it for some reason
+% and I didn't have time to improve/add tests
+% \input{sections/figures/case-study-uf.tex}
+% \mypara{Union-Find}
+% We further tested \ourDSL on a union-find data structure,
+% extracted from an existing academic project~\cite{hallahan2019lazy},
+% and (according to a comment in the code) based on~\cite{conchon2007persistent}.
+% Union-Find is a data structure for representing a collection of disjoint sets, 
+% with each set being assigned one element to represent it.
+% The Union-Find data structure has two primary operations, \hskin{union} and \hskin{find}.
+% \hskin{union} takes two elements of the structure as parameters, and unions the two sets that they are in.
+% The find operation takes one element as a parameter, and returns the representative from the set that contains it.
+% You can determine if two elements are in the same set by comparing the corresponding representatives returned by \hskin{find}.
 
-\par In Figure~\ref{fig:uf-union-test} we see a symbolic test for the union operation.
-As with Maps, we
-use \hskin{toList} and \hskin{fromList} to convert the data structure we
-are testing to lists that can be generated by \ourDSL.
-As lists, union-finds are two dimensional. Each element is one of its
-non-singleton disjoint sets that it maintains. 
-For example, if after initializing a union-find the operations \hskint{union 1 100} and \hskin{union 5 7} were performed, the lists representation would be \hskin{[[1, 100], [5, 7]]}.
-The test above shows a function taking two integer inputs that are not equal. 
-The third parameter takes a two dimensional list representing a union find. It is an arbitrary set containing \hskin{x} and an arbitrary set containing y, with any number of arbitrary sets between and around them. The output shows \hskin{x} and \hskin{y} in the same set, having been unioned together.
+% \par In Figure~\ref{fig:uf-union-test} we see a symbolic test for the union operation.
+% As with Maps, we
+% use \hskin{toList} and \hskin{fromList} to convert the data structure we
+% are testing to lists that can be generated by \ourDSL.
+% As lists, union-finds are two dimensional. Each element is one of its
+% non-singleton disjoint sets that it maintains. 
+% For example, if after initializing a union-find the operations \hskint{union 1 100} and \hskin{union 5 7} were performed, the lists representation would be \hskin{[[1, 100], [5, 7]]}.
+% The test above shows a function taking two integer inputs that are not equal. 
+% The third parameter takes a two dimensional list representing a union find. It is an arbitrary set containing \hskin{x} and an arbitrary set containing y, with any number of arbitrary sets between and around them. The output shows \hskin{x} and \hskin{y} in the same set, having been unioned together.
 
 % \par Since the output contains many dots, we call this a partially specific test, in that while certain properties of the output are known, namely \hskin{x} and \hskin{y} being in the same set, the exact value of the output is not entirely clear.
 
+% TODO: definitely reword this since its no longer true.
 \mypara{Threats to Validity}
 A limitation of \ourDSL is its inability to reference label's outside of its current evaluation context.
 In other words, when working with \hskin|x*{y}|, 
