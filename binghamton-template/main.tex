@@ -1,0 +1,337 @@
+% Binghamton University Thesis Template
+% Last modified 11/18/2026 by The Graduate School at Binghamton University, released under the CC BY 4.0 License.
+% Adapted from a template by Changwei Zhou, released under the CC BY 4.0 License on 06/05/2019. Changes have been made from the original version.
+%
+%
+\documentclass[12pt,oneside]{book}
+
+\usepackage{xspace}
+\usepackage{amsmath,amsthm}
+\let\Bbbk\relax % to solve the incompatible between amssymb & acmart(containing newtxmath)
+\usepackage{algorithmicx}
+\usepackage{semantic}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{stmaryrd}
+\usepackage[dvipsnames]{xcolor}
+
+\input{commands}
+\definecolor{evancolor}{rgb}{0, 0.5, 0}
+
+% Margins meeting university requirements.
+\usepackage[a4paper,bindingoffset=0.0in,%
+left=1in,right=1in,top=1in,bottom=1in,%
+footskip=.25in]{geometry}
+
+% Packages. You may add additional packages as needed.
+\usepackage{amssymb, amsmath, amsthm}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{blindtext}
+\usepackage{amsfonts}
+\usepackage{amscd}
+\usepackage{mathbbol}
+\usepackage{hyperref}
+\urlstyle{same}
+\usepackage{footnote}
+\hypersetup{colorlinks,linkcolor={black},citecolor={black},urlcolor={black}}  
+\usepackage{microtype}
+% \usepackage{showkeys}  
+% uncomment this when editing cross-references
+% \numberwithin{equation}{section}
+% \numberwithin{table}{chapter}
+% \numberwithin{table}{section}
+
+% this makes the chapters start with a 2" margin
+\makeatletter
+\renewcommand*\@makechapterhead[1]{%
+	\vspace*{0.75in}%
+	{\parindent \z@ \raggedright \normalfont
+		\ifnum \c@secnumdepth >\m@ne
+		\Large\bfseries \@chapapp\space \thechapter
+		\par\nobreak
+		\vskip 20\p@
+		\fi
+		\interlinepenalty\@M
+		\Large \bfseries #1\par\nobreak
+		\vskip 40\p@
+}}
+\renewcommand*\@makeschapterhead[1]{%
+	\vspace*{0.75in}%
+	{\parindent \z@ \raggedright
+		\normalfont
+		\interlinepenalty\@M
+		\Large \bfseries  #1\par\nobreak
+		\vskip 20\p@
+}}
+\makeatother
+
+\usepackage{titlesec}
+% The following two lines make the chapter title appear on the same line as the chapter number.
+\titleformat{\chapter} [hang]
+{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter : }{1em}{}
+
+% The following two lines make dots appear next to the chapter headings in the table of contents.
+\usepackage{tocloft}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+
+% Change \section font size to \Normal and bold
+\titleformat{\section}{\normalfont\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1em}{}
+
+% theorem style
+\theoremstyle{plain}
+
+\newtheorem{theorem}[subsection]{Theorem}
+\newtheorem{proposition}[subsection]{Proposition}
+\newtheorem{lemma}[subsection]{Lemma}
+\newtheorem{corollary}[subsection]{Corollary}
+\newtheorem{conjecture}[subsection]{Conjecture}
+\newtheorem{principle}[subsection]{Principle}
+\newtheorem{claim}[subsection]{Claim}
+
+\theoremstyle{definition}
+
+\newtheorem{definition}[subsection]{Definition}
+\newtheorem{problem}{Problem}
+
+\theoremstyle{remark}
+
+\newtheorem{example}{Example}
+\newtheorem{examples}{Examples}
+\newtheorem*{remark}{Remark}
+\newtheorem*{remarks}{Remarks}
+
+% Define custom macros (e.g. math symbols) here.
+\newcommand{\Z}{\mathbb Z}
+
+\parindent 0mm
+\parskip   5mm % this should make \ni obsolete
+\def \endprf{\hfill  {\vrule height6pt width6pt depth0pt}\medskip}
+
+% doesn't count introduction when numbering theorems, etc.
+\setcounter{chapter}{0}
+
+% makes page numbers appear
+\pagestyle{plain} 
+
+
+\begin{document}
+
+% makes the page numbers roman numerals, doesn't count
+% these pages in the table of contents
+\frontmatter
+\renewcommand{\contentsname}{Table of Contents}
+\thispagestyle{empty}
+
+\vbox to 1truein{}
+
+\centerline{SYMCHECK: TESTING CODE WITH SYMBOLIC EXAMPLES}
+% \vskip 6pt
+% \centerline{LINE OF THE TITLE SHOULD BE APPROXIMATELY TWO INCHES FROM THE}
+% \vskip 6pt
+% \centerline{TOP OF THE PAGE. IF THE TITLE IS TWO LINES, IT SHOULD BE}
+% \vskip 6pt
+% \centerline{SINGLE-SPACED. IF THE TITLE IS MORE THAN TWO LINES, }
+% \vskip 6pt
+% \centerline{IT SHOULD BE DOUBLE-SPACED.}
+
+\vskip 170pt
+
+\centerline{BY}
+\vskip 10pt
+
+\centerline{EVAN DREHER}
+\vskip 10pt
+
+\centerline{BS, Grove City College, 2024}
+% \centerline{MX, College or University, YYYY}
+
+\vskip 170pt
+
+\centerline{MASTER'S THESIS}
+\vskip 10pt
+
+\centerline{Submitted in partial fulfillment of the requirements for}
+\centerline{the degree of Name of Degree in Major}
+\centerline{in the Graduate School of}
+\centerline{Binghamton University}
+\centerline{State University of New York}
+\centerline{2026}
+
+\newpage
+
+\thispagestyle{empty}
+
+\vbox to 9.0truein{}
+
+\centerline{\copyright\ Copyright by Evan Norwood Dreher 2026}
+
+\
+
+\centerline{All Rights Reserved}
+
+\newpage
+
+{\baselineskip = 10pt
+
+\vbox to 2.0truein{}
+
+
+\vskip 295pt
+
+\centerline{Accepted in partial fulfillment of the requirements for}
+\centerline{the degree of Name of Degree in Major}
+\centerline{in the Graduate School of}
+\centerline{Binghamton University}
+\centerline{State University of New York}
+\centerline{2026}
+
+\
+
+\centerline{December 16, 2026}
+
+\
+
+\centerline{William Hallahan, Chair and Faculty Advisor}
+\centerline{Department of Computer Science, Binghamton University}
+
+\
+
+\centerline{Eric Atkinson, Member}
+\centerline{Department of Computer Science, Binghamton University}
+
+\
+
+\chapter*{Abstract}
+\begin{doublespace}
+Property-based testing is a testing approach in which
+a programmer describes properties of a function
+that should always be true. The function is then tested on randomly
+generated inputs to ensure the described properties hold.
+
+We propose a new approach to property-based testing
+in which properties are described via an eDSL, \ourDSL.
+\ourDSL allows programmers to write tests
+that focus on describing the function's behavior
+in a declarative language.
+This offers some advantages over traditional property-based testing.
+the language can be used to specify preconditions on inputs,
+a cumbersome task with traditional test generators.
+It can allow for expressing properties that hold
+between a function's input and output--- 
+sometimes, specifying which input/output pairs are allowed.
+\ourDSL tests can also serve as a specification
+for other programmers to help understand an unfamiliar program.
+We conduct case studies in which we apply
+\ourDSL to real world data structure libraries.
+\end{doublespace}
+
+\newpage
+
+\bigskip
+
+\vskip 300pt
+
+\newpage
+
+
+\chapter*{Acknowledgements}
+
+\par I would like to express my deep thanks and gratitude to the members of the 
+research team that helped bring this project to fruition, as well as my committee. 
+
+First and foremost, I would like to thank Dr. William Hallahan. 
+I began this project knowing very little about the subject matter, 
+and there were many times during its development when 
+my lack of knowledge led me to believe the project had hit a brick wall. 
+During these times, Dr. Hallahan's patience, insight, mentorship, 
+and willingness to work through the night with me to meet deadlines 
+allowed me to overcome those barriers and bring this project to what it is today.
+I would also like to thank Abha Chaudhary, who assisted Dr. Hallahan and I 
+with the project, especially when writing deadlines were approaching. 
+Thanks as well to Dr. Eric Atkinson, 
+for both his instruction as a professor and his service as a member of my committee.
+
+\par Thank you to Mark and Anna Dreher as well, my dear mother and father. 
+I could never have hoped to make it this far without all of your support. 
+Your joy in my achievements; your financial support as I started my adult life; 
+and your willingness to lend me your laptops after mine died, 
+just when I needed it most, are all blessings that I do not take for granted. 
+I love you both so much, and I hope that one day, if I have children of my own, 
+I can bless them the same way that you have blessed me.
+
+\newpage
+I declare that no generative artificial intelligence (AI) tools or services were used in the research, writing, analysis, or any other aspect of this [select one: dissertation or thesis].
+
+\newpage
+
+{
+% Adjust the number in the following command to adjust the spacing in the table of contents
+\renewcommand{\baselinestretch}{1.5}\normalsize
+
+\tableofcontents % Table of contents
+
+\newpage
+
+% we didn't have any tables
+% \listoftables % Generates the List of Tables
+
+% but include it on the contents
+\addcontentsline{toc}{chapter}{List of Tables} 
+
+\newpage
+
+\listoffigures % Generates the List of Figures
+% but include it on the contents
+\addcontentsline{toc}{chapter}{List of Figures} 
+
+ \newpage
+
+% we didn't have any abbreviations either
+%  \chapter*{List of Abbreviations}
+%  % but include it on the contents
+%  \addcontentsline{toc}{chapter}{List of Abbreviations} 
+
+}
+
+ \newpage
+% Changes page numbers to regular numbers, resets the counter
+\mainmatter
+
+% This gives 11pt font with 20pt spacing, text from here should be double spaced
+\fontsize{11}{20pt} \selectfont  
+
+% \include puts in the .tex file with the given name
+% make sure that these files don't have any preamble material
+
+\begin{doublespacing}
+	
+\input{binghamton-template/introduction}
+
+\input{binghamton-template/chapter1}
+
+\input{binghamton-template/chapter2}
+
+\input{binghamton-template/chapter3}
+
+\input{binghamton-template/chapter4}
+
+\input{binghamton-template/chapter5}
+
+% \include{chapter2}
+
+% If you add more chapters, add more lines like this:
+% \include{chapter3}
+
+\include{conclusions}
+
+\end{doublespacing}
+
+% add a new chapter without a chapter # for the references
+\addcontentsline{toc}{chapter}{Bibliography} 
+
+\bibliographystyle{plain}
+\bibliography{sources}
+
+\end{document}

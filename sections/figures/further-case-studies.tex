@@ -1,18 +1,26 @@
 % TODO: find out where this is, figure out what to do from there
 \begin{figure}
 \begin{smallhskcode}
-diffTest = test (difference)
-    [ex| { .* <(k, .)> .* } { .* <(k, .)> .* } == { <((. /= k), .)>* } |]
+-- insert new key value pair
+insert1Test = test (insert)
+    [ex| k v
+    { <({l => lt k && gt l'}, lv)>*{n} <({g => gt k && gt g'}, gv)>*{m} } 
+        == { <(l, lv)>*{n} <(k, v)> <(g, gv)>*{m} } |]
 (*\vspace{-0.7em}*)
-inter1Test = test (intersection)
-    [ex| { [<(k, v1)>] } { .* <(k, v2)> .* } == { [<(k, v1)>] } |]
+
+-- replace old value with new value
+insert1Test = test (insert)
+    [ex| k v
+    { <({l => lt k && gt l'}, lv)>*{n} <(k, .)> <({g => gt k && gt g'}, gv)>*{m} } 
+        == { <(l, lv)>*{n} <(k, v)> <(g, gv)>*{m} } |]
 (*\vspace{-0.7em}*)
-inter2Test = test (intersection)
-      [ex| { [<(k,v)>] } { <((. /= k), .)>* } == [] |]
-(*\vspace{-0.7em}*)
+
 splitTest = test (split)
-    [ex| k { .* } == { <(<((. < k), .)>*, <((. > k), .)>*)> } |]
-\end{smallhskcode}
+    [ex| k 
+    { <({l => gt l' && lt k}, lv)>*{n} <k, .> <({g => gt g' && gt k}, gv)>*{m}  } 
+        == { <(<(l, lv)>*{n}, <(g, gv)>*{m})> } |]
+
+    \end{smallhskcode}
 \caption{Additional Map Tests}
 \label{fig:additional-map}
 \end{figure}
