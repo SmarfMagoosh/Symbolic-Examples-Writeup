@@ -64,13 +64,13 @@
         [\ValidateUnionRight]
         {\envget{\lab} \mod 2 = 1 & \valinp xs \gennedby r_2 \gennedarrow ys, \valout}
         {\valinp xs \gennedby r_1 |_{\lab} r_2 \gennedarrow ys, \valout}$
-    
+    % TODO: we said, "choose" n before, but that broke the margins
     $\inference
         [\ValidateStarSolve]
         { \envhasnt{\lab}
-            & \env_0 = \env
-            & \text{choose } n \geq 0
-            & \predtrack_\pathvar(\lab)(n)
+            &\env_0 = \env
+            & n \geq 0
+            &\predtrack_\pathvar(\lab)(n)
             &\forall 0 \leq i < n . (\env_{i}, \pathput{\lab}{i}) ys_i \gennedby r \gennedarrow ys_{i}, (\env_{i + 1}, \predtrack_{i + 1})
          }
         % {\envhasnt{\lab} & \exists n. \valinpwe{\lab}{n} xs \gennedby r*_{\lab}, \valout}
