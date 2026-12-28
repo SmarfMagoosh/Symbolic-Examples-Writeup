@@ -1,6 +1,7 @@
 \mypara{QuasiQuotation}
-SymCheck accepts symbolic expressions via a \textit{QuasiQuoter},
-written \hskin{[ex| <symbolic expression> |]}. 
+SymCheck accepts symbolic expressions via a \textit{QuasiQuoter} called ``ex''.
+This QuasiQuoter is formatted like so: \\
+\bodyhskin;[ex| <symbolic expression>+ == <symbolic expression> |];. \\
 In GHC (the standard Haskell compiler), QuasiQuoters allow adding programmer defined syntax~\cite{mainland2007s}.
 This allows users to work with textual symbolic expressions,
 which are parsed into the core language during compilation.

@@ -1,23 +1,23 @@
 \input{sections/figures/test-eq}
 We implement our property-based testing approach
 in \ourDSL, an eDSL for Haskell.
-The eDSL provides a functions \hskin{test}
+The eDSL provides a functions \bodyhskin{test}
 to run a function
 on inputs specified by symbolic expressions,
 and check if the value returned can be validated by another symbolic expression.
 (Examples of this are shown earlier in the
 paper, in Figure~\ref{fig:zip-test}, for example.)
-A typeclass, \hskin{Symbolic}, is provided.
-This typeclass has a single function, \hskin{symbolic}
-to generate a random value of type \hskin{a}.
-We tend to use \hskin{symbolic} only on
+A typeclass, \bodyhskin{Symbolic}, is provided.
+This typeclass has a single function, \bodyhskin{symbolic}
+to generate a random value of type \bodyhskin{a}.
+We tend to use \bodyhskin{symbolic} only on
 fairly simple types,
 and instead use features of the symbolic expression language to build
 more complicated structures (i.e. lists.)
 
 We now consider how this works,
-considering the \hskin{test} function in particular
-The type of \hskin{test} is shown in Figure~\ref{fig:test-eq}.
+considering the \bodyhskin{test} function in particular
+The type of \bodyhskin{test} is shown in Figure~\ref{fig:test-eq}.
 This type involves GADTs and TypeFamilies,
 two advanced Haskell type features .
 (Note \ourDSL can be \textit{used} without an understanding of GADTs, or type families

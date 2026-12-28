@@ -2,9 +2,9 @@ In this section, we discuss some case studies in which we applied
 \ourDSL to a variety of data structures.
 To do this we collected real-world code
 from multiple sources:
-we used 45 functions from \hskin{Data.List} (part of GHC's standard library)
-and 32 functions from \hskin{Data.Map} (part of the widely used \texttt{containers} package).
-% and 3 from a \hskin{Union-Find} data structure
+we used 45 functions from \bodyhskin{Data.List} (part of GHC's standard library)
+and 32 functions from \bodyhskin{Data.Map} (part of the widely used \texttt{containers} package).
+% and 3 from a \bodyhskin{Union-Find} data structure
 % implemented as part of an academic Haskell project~\cite{hallahan2019lazy}
 % following the basic design of~\cite{conchon2007persistent}.
 
@@ -12,22 +12,22 @@ and 32 functions from \hskin{Data.Map} (part of the widely used \texttt{containe
 \section{List}
 We wrote 45 \ourDSL tests for \texttt{Data.List},
 each involving a single function from the library.
-The \hskin{zip} test, from the motivating example (Section~\ref{sec:motivating-example}),
+The \bodyhskin{zip} test, from the motivating example (Section~\ref{sec:motivating-example}),
 is one example of a test for this library.
-A second example, for append, \hskin{(++)},
+A second example, for append, \bodyhskin{(++)},
 is shown in Figure~\ref{fig:list-append-ex}.
-% Here, \hskin{test2} acts as a higher-order function, taking four arguments: 
+% Here, \bodyhskin{test2} acts as a higher-order function, taking four arguments: 
 % (1) the function to test, (2) a symbolic expression for its first argument, 
 % (3) a symbolic expression for its second argument, 
 % and (4) a symbolic expression for the expected output.  
-In the \hskin{(++)} example, the first symbolic example, \hskin;[ex| b*{a} |];,
+In the \bodyhskin{(++)} example, the first symbolic example, \bodyhskin;[ex| b*{a} |];,
 is the symbolic expression for the 
-first input to \hskin{(++)}, generating a random list of integers of length a. 
-Similarly, the second expression \hskin;[ex| d*{c} |]; generates a random list 
-of integers of length c. Lastly, the symbolic expression \hskin;[ex| b*{a} d*{c} |]; 
+first input to \bodyhskin{(++)}, generating a random list of integers of length a. 
+Similarly, the second expression \bodyhskin;[ex| d*{c} |]; generates a random list 
+of integers of length c. Lastly, the symbolic expression \bodyhskin;[ex| b*{a} d*{c} |]; 
 stands for the concatenated output of these two lists. 
 \ourDSL generates random inputs for input symbolic expressions and 
-runs the \hskin{(++)} with those inputs. 
+runs the \bodyhskin{(++)} with those inputs. 
 It then compares the output against the output symbolic expression. 
 
 \mypara{Higher-order functions}
@@ -36,27 +36,27 @@ However, it is possible to test high order functions through partial application
 For example, consider the test in Figure~\ref{fig:list-map-ex}.
 The map functions accepts a function that will transform each element of the list that is passed as map's second argument,
 it returns a list where each element of the input list has has the input function applied to it.
-To test this with \ourDSL, we partially apply \hskin{map} to \hskin{fst} (which returns the first element of a tuple).
+To test this with \ourDSL, we partially apply \bodyhskin{map} to \bodyhskin{fst} (which returns the first element of a tuple).
 This means that map will accept a list of some tuples, and return a list that contains only the first elements of those tuples.
 We can then precisely specify what the remaining input and output should look like.
 
 \par Since \ourDSL does support arbitrary predicate in a bind, it is easier to write tests for some high-order functions if
 it accepts a predicate as an argument (rather than an arbitrary function). For example,
 consider the test in Figure~\ref{fig:list-filter-ex}. In this figure we
-introduce some new predicate called \hskin{myPred} and its inverse \hskin{notMyPred}
-(not that the definition of \hskin{myPred} is ommitted because the exact implementation does not matter).
+introduce some new predicate called \bodyhskin{myPred} and its inverse \bodyhskin{notMyPred}
+(not that the definition of \bodyhskin{myPred} is ommitted because the exact implementation does not matter).
 
-We can then make a test for filter partially applied to \hskin{myPred} to see if it works as expected.
+We can then make a test for filter partially applied to \bodyhskin{myPred} to see if it works as expected.
 We start by including a symbolic expression describing the input. The input is a list so we enclose some
 expression in a labeled kleene-closure. Inside the kleene-closure we use a labeled union to select either
 an element ``x'' that satisfies the arbitrary predicate, or some ``y'' that doesn't.
 
-We can then specify the output list with \hskin+[ex| { ([x] |{b} [])*{n} } |]+.
+We can then specify the output list with \bodyhskin+[ex| { ([x] |{b} [])*{n} } |]+.
 As this list gets built, each time we picked an element that satisfies the predicate ($x$ on the left side of $b$),
 we include that element in the output. Each time we picked ana element that \textit{doesn't} satisfy the predicate 
 ($y$ on the right side of $b$) we concat the empty list (i.e $y$ on the right side of $b$).
 
-This test is a complete test for \textit{filter myPred}, but would only count as a \textit{partial} test for \hskin{filter}
+This test is a complete test for \textit{filter myPred}, but would only count as a \textit{partial} test for \bodyhskin{filter}
 itself since not all arguments for filter were generated by \ourDSL.
  
 \input{sections/figures/case-study-lookup-ex.tex}
@@ -64,44 +64,44 @@ itself since not all arguments for filter were generated by \ourDSL.
 
 \section{Map} \label{subsec:case-studies-map}
 To test the effectiveness of \ourDSL with other data structures, 
-we also evaluated it on functions from Haskell's \hskin{Data.Map} 
-library, which implements \hskin{Map},
+we also evaluated it on functions from Haskell's \bodyhskin{Data.Map} 
+library, which implements \bodyhskin{Map},
 a key-value store.
 Although \ourDSL's expressions describe lists,
 this is (in many cases) not a barrier for testing other datatypes,
-due to our \hskin{ListLike} typeclass,
-and \hskin{Map} serves as an example.
+due to our \bodyhskin{ListLike} typeclass,
+and \bodyhskin{Map} serves as an example.
 
-Figure~\ref{fig:lookup-test} shows a test for the \hskin{Map} function 
-\hskin{lookup}. Here, the function 
-that we pass to \hskin{test} is \hskin{lookup},
-of type \hskin{Int -> Map Int Int -> Maybe Int}.
+Figure~\ref{fig:lookup-test} shows a test for the \bodyhskin{Map} function 
+\bodyhskin{lookup}. Here, the function 
+that we pass to \bodyhskin{test} is \bodyhskin{lookup},
+of type \bodyhskin{Int -> Map Int Int -> Maybe Int}.
 This function looks up the given key in the given map.
-If it finds the key it returns the associated value wrapp in a \hskin{Just},
-otherwise it returns \hskin{Nothing}.
-\par The expression \hskin;[ex| k |]; generates a random key.
+If it finds the key it returns the associated value wrapp in a \bodyhskin{Just},
+otherwise it returns \bodyhskin{Nothing}.
+\par The expression \bodyhskin;[ex| k |]; generates a random key.
 
 The symbolic expression for the second input (which is supposed to be a map)
-will generate \hskin{[(Int, Int)]}. After generating a value from that expression,
-\ourDSL will apply \hskin{ListLike.fromList} as defined in the \hskin{ListLike} instance
-for maps. This will convert the \hskin{[(Int, Int)]} into a \hskin{Map Int Int} so that it
-can be passed as an argument to \hskin{lookup}.
+will generate \bodyhskin{[(Int, Int)]}. After generating a value from that expression,
+\ourDSL will apply \bodyhskin{ListLike.fromList} as defined in the \bodyhskin{ListLike} instance
+for maps. This will convert the \bodyhskin{[(Int, Int)]} into a \bodyhskin{Map Int Int} so that it
+can be passed as an argument to \bodyhskin{lookup}.
  
-The expression \hskin;[ex| <({. => ne k}, .)>* <(k,v)> <({. => ne k}, .)>* |]; 
+The expression \bodyhskin;[ex| <({. => ne k}, .)>* <(k,v)> <({. => ne k}, .)>* |]; 
 creates a list of tuples, representing key-value pairs.
-The prefix and suffix both generate keys for their list with the expression \hskin|{. => ne k}|.
+The prefix and suffix both generate keys for their list with the expression \bodyhskin|{. => ne k}|.
 Since we use a dot it means we are creating a variable that we do not care to provide a name (i.e it
 will not appear in subsequent expression), but we do care that it's value is not equal to $k$ so
 we put the ``ne k'' constraint on it. Thus, we guarantee that the only tuple with $k$ as its key
-will be the one generated by \hskin{<(k,v)>}.
-Now when \hskin{lookup} is called, it will return \hskin{Just v} which matches the output symbolic expression.
+will be the one generated by \bodyhskin{<(k,v)>}.
+Now when \bodyhskin{lookup} is called, it will return \bodyhskin{Just v} which matches the output symbolic expression.
 
 Figure~\ref{fig:additional-map} shows additional
-tests for \hskin{Map} functions which insert new key-value pairs into a map
-as well as the function \hskin{split k m},
-which divides a map \hskin{m} into a \hskin{Map} of keys smaller than \hskin{k}
-and a \hskin{Map} of keys larger than \hskin{k}
-(keys that are exactly \hskin{k} are not in either \hskin{Map}.)
+tests for \bodyhskin{Map} functions which insert new key-value pairs into a map
+as well as the function \bodyhskin{split k m},
+which divides a map \bodyhskin{m} into a \bodyhskin{Map} of keys smaller than \bodyhskin{k}
+and a \bodyhskin{Map} of keys larger than \bodyhskin{k}
+(keys that are exactly \bodyhskin{k} are not in either \bodyhskin{Map}.)
 
 % removed temporarily since it was the weakest case study,
 % couldn't have ListLike benefit it for some reason
@@ -113,35 +113,35 @@ and a \hskin{Map} of keys larger than \hskin{k}
 % and (according to a comment in the code) based on~\cite{conchon2007persistent}.
 % Union-Find is a data structure for representing a collection of disjoint sets, 
 % with each set being assigned one element to represent it.
-% The Union-Find data structure has two primary operations, \hskin{union} and \hskin{find}.
-% \hskin{union} takes two elements of the structure as parameters, and unions the two sets that they are in.
+% The Union-Find data structure has two primary operations, \bodyhskin{union} and \bodyhskin{find}.
+% \bodyhskin{union} takes two elements of the structure as parameters, and unions the two sets that they are in.
 % The find operation takes one element as a parameter, and returns the representative from the set that contains it.
-% You can determine if two elements are in the same set by comparing the corresponding representatives returned by \hskin{find}.
+% You can determine if two elements are in the same set by comparing the corresponding representatives returned by \bodyhskin{find}.
 
 % \par In Figure~\ref{fig:uf-union-test} we see a symbolic test for the union operation.
 % As with Maps, we
-% use \hskin{toList} and \hskin{fromList} to convert the data structure we
+% use \bodyhskin{toList} and \bodyhskin{fromList} to convert the data structure we
 % are testing to lists that can be generated by \ourDSL.
 % As lists, union-finds are two dimensional. Each element is one of its
 % non-singleton disjoint sets that it maintains. 
-% For example, if after initializing a union-find the operations \hskint{union 1 100} and \hskin{union 5 7} were performed, the lists representation would be \hskin{[[1, 100], [5, 7]]}.
+% For example, if after initializing a union-find the operations \bodyhskint{union 1 100} and \bodyhskin{union 5 7} were performed, the lists representation would be \bodyhskin{[[1, 100], [5, 7]]}.
 % The test above shows a function taking two integer inputs that are not equal. 
-% The third parameter takes a two dimensional list representing a union find. It is an arbitrary set containing \hskin{x} and an arbitrary set containing y, with any number of arbitrary sets between and around them. The output shows \hskin{x} and \hskin{y} in the same set, having been unioned together.
+% The third parameter takes a two dimensional list representing a union find. It is an arbitrary set containing \bodyhskin{x} and an arbitrary set containing y, with any number of arbitrary sets between and around them. The output shows \bodyhskin{x} and \bodyhskin{y} in the same set, having been unioned together.
 
-% \par Since the output contains many dots, we call this a partially specific test, in that while certain properties of the output are known, namely \hskin{x} and \hskin{y} being in the same set, the exact value of the output is not entirely clear.
+% \par Since the output contains many dots, we call this a partially specific test, in that while certain properties of the output are known, namely \bodyhskin{x} and \bodyhskin{y} being in the same set, the exact value of the output is not entirely clear.
 
 \mypara{Threats to Validity}
 A limitation of \ourDSL is its limited ability to reference labels outside of its current evaluation context,
 specifically its ability to only reference the current evaluation context, and the previous one (via prime variables).
-In other words, when working with \hskin|x*{y}|, 
+In other words, when working with \bodyhskin|x*{y}|, 
 \ourDSL only has access to two values for $x$, determined by the value of $y$.
 This does not stop us from writing many useful tests
 for a variety of data structures, but does limit our ability to
-test certain functions (\hskin{sort}, for example.)
+test certain functions (\bodyhskin{sort}, for example.)
 While we considered two data structures, and were able to write useful tests for some functions in both of them,
 it is possible the library could be less applicable to other data structures.
-% This makes it impossible to consider permutations of \hskin|x*{y}|, find the minimum $x$ generated, or determine if there are duplicate $x$ values.
-% A problem when writing tests for certain functions in \hskin{Data.Map}
+% This makes it impossible to consider permutations of \bodyhskin|x*{y}|, find the minimum $x$ generated, or determine if there are duplicate $x$ values.
+% A problem when writing tests for certain functions in \bodyhskin{Data.Map}
 % was that we couldn't ensure uniqueness of \textit{all} keys being inserted or account for
 % the fact that converting the map to the list might change the order of the tuples around.
 

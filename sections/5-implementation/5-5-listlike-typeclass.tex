@@ -27,5 +27,5 @@ instance (ListLike k1 n1 a1 k2, Ord k1, Ord a1, ListLike v1 n2 a2 v2) => ListLik
 \end{figure}
 
 The typeclass includes 4 type parameters; $v$, $n$, $a$, and $t$. $v$ is the type we are converting from, 
-$t$ is the type we are converting to. $t$ functionally defines $n$ and $a$ since, by the definition, \hskin{t ~ NestedList n a}.
+$t$ is the type we are converting to. $t$ functionally defines $n$ and $a$ since, by the definition, \bodyhskin{t ~ NestedList n a}.
 However they need to be included as type parameters so that GHC can definitively know what $n$ and $a$ are.

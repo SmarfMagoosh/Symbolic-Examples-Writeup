@@ -7,7 +7,7 @@ appendTest = test "List: append"
     { d*{c} } 
         == { b*{a} d*{c} } |]
         \end{smallhskcode}
-        \caption{\hskin{append}}
+        \caption{\bodyhskin{append}}
         \label{fig:list-append-ex}
     \end{subfigure}
 
@@ -18,7 +18,7 @@ filterTest = test "List: map fst"
     [ex| { <(x, y)>*{n} } 
         == { x*{n} } |]
         \end{smallhskcode}
-        \caption{\hskin{filter}}
+        \caption{\bodyhskin{filter}}
         \label{fig:list-map-ex}
     \end{subfigure}
 
@@ -32,7 +32,7 @@ filterTest = test "List: filter with some predicate"
     [ex| { ({x => myPred} -> x) |{b} ({y => notMyPred} -> y) } 
         == { ([x] |{b} [])*{n} } |]
         \end{smallhskcode}
-        \caption{\hskin{filter}}
+        \caption{\bodyhskin{filter}}
         \label{fig:list-filter-ex}
     \end{subfigure}
     \caption{Data.List example tests in \ourDSL}

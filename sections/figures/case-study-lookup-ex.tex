@@ -6,7 +6,7 @@ lookupTest = test "Map: lookup with element"
     [ex| k { <({. => ne k}, .)>* <(k, v)> <({. => ne k}, .)>* }
 	    == { <Just v> } |]
         \end{smallhskcode}
-        \caption{\hskin{append}}
+        \caption{\bodyhskin{append}}
         \label{fig:lookup-test-we}
     \end{subfigure}
 
@@ -17,7 +17,7 @@ lookupTest = test "Map: lookup without element"
     [ex| k { <({. => ne k}, .)>* }
 	    == { <Nothing> } |]
         \end{smallhskcode}
-        \caption{\hskin{append}}
+        \caption{\bodyhskin{append}}
         \label{fig:list-append-ex}
     \end{subfigure}    
     \caption{``lookup'' test in \ourDSL}

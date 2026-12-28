@@ -1,11 +1,11 @@
 \begin{figure}
     \begin{subfigure}[t]{1\linewidth}
         \begin{smallhskcode}
-type family NestedList n a where   data Core n a where
-    NestedList 0 a = a                 (:>)::Core n a ->Core (n+1) a ->Core (n+1) a
-    NestedList x a =                   Var::Label -> Core 0 a
+type family NestedList n a where   
+    NestedList 0 a = a                 
+    NestedList x a =                   
         \end{smallhskcode}
-    \caption{\hskin{NestedList} type family and \hskin{Core} GADT}
+    \caption{\bodyhskin{NestedList} type family}
     \label{fig:nestedlist}
     \end{subfigure}
 
@@ -16,7 +16,7 @@ data Core n a where
     Var :: Label -> Core 0 a
     ...
         \end{smallhskcode}
-    \caption{\hskin{NestedList} type family and \hskin{Core} GADT}
+    \caption{\bodyhskin{Core} GADT}
     \label{fig:coreGADT}
     \end{subfigure}
 

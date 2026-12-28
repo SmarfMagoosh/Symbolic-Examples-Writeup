@@ -261,7 +261,7 @@
         Ptr,ForeignPtr,CSize
         InPacket,Tree,Prop,TreeEq,TreeLt,Vec,
         NullTerm,IncrList,DecrList,UniqList,BST,MinHeap,MaxHeap,
-        PtrN,ByteStringN,ByteStringEq,VO,ByteStringsEq,ByteStringNE,ex,Core,NestedList
+        PtrN,ByteStringN,ByteStringEq,VO,ByteStringsEq,ByteStringNE,arb,qc,Core,NestedList,Pred,PredType,FnType
 	},
 	emphstyle={[2]\color{castanho_ulisses}},
 	emph=
@@ -277,7 +277,7 @@
 	emphstyle={[4]\color{castanho_ulisses}\textbf},
 	emph=
 	{[5]
-		PS,Tip,Node,EQ,False,GT,Just,LT,Left,Nothing,Right,True,Show,Eq,Ord,Num, Symbolic
+		PS,Tip,Node,EQ,False,GT,Just,LT,Left,Nothing,Right,True,Show,Eq,Ord,Num,Symbolic,ListLike,Arbitrary
 	},
 	emphstyle={[5]\color{green_ulisses}}
 }
@@ -290,11 +290,37 @@
                            }
                   }
                   {}
-
 				
 \lstset{mathescape=false}
 \newcommand{\hskint}[1]{\texttt{\hskin{#1}}}
 \newcommand{\hskin}{\lstinline[style=hsksty]}
+
+\lstdefinestyle{hsksty-black}{
+    style=hsksty,
+    basicstyle=\ttfamily\color{black},
+    identifierstyle=\color{black},
+    keywordstyle=\color{black},
+    keywordstyle=[2]\color{black},
+    keywordstyle=[3]\color{black},
+    keywordstyle=[4]\color{black},
+    commentstyle=\color{black},
+    stringstyle=\color{black},
+    emphstyle=\color{black},
+	emphstyle={[2]\color{black}},
+	emphstyle={[3]\color{black}},
+	emphstyle={[4]\color{black}},
+	emphstyle={[5]\color{black}}
+}
+
+\newcommand{\bodyhskin}{\lstinline[style=hsksty-black]}
+\lstnewenvironment{bodysmallhskcode}
+                  {\lstset{style=hsksty-black, 
+                          escapeinside={(*}{*)},
+						  basicstyle=\ttfamily\footnotesize,
+						  belowskip =\smallskipamount
+                           }
+                  }
+                  {}
 
 \newcommand{\hskinrm}[1]{\textrm{\hskin{#1}}}
 

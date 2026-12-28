@@ -8,13 +8,13 @@ In order for the typechecker to allow this, it needs to know the type of the con
 Since the constructor could take an arbitrary number of arguments, 
 its type must be computed with a type family (see figure~\ref{fig:fntype}).
 
-The \hskin{FnType} is parametrized with $\mathit{args}$ and $r$ where $\mathit{args}$ is a type-level list of $n$ and $a$ pairs.
-Any type can be descibed as a \hskin|NestedList n a| (since $n$ could be $0$), so $\mathit{args}$ represents the arguments of the function
-in order when represented as a \hskin|NestedList|. $r$ is the return type of the function (i.e after all arguments have been applied).
+The \bodyhskin{FnType} is parametrized with $\mathit{args}$ and $r$ where $\mathit{args}$ is a type-level list of $n$ and $a$ pairs.
+Any type can be descibed as a \bodyhskin|NestedList n a| (since $n$ could be $0$), so $\mathit{args}$ represents the arguments of the function
+in order when represented as a \bodyhskin|NestedList|. $r$ is the return type of the function (i.e after all arguments have been applied).
 
-For example, the list cons constructor has the encoded type \hskin|FnType [(0, Int), (1, Int)] (NestedList 1 Int)|. 
-During compilation, the typechecker applies the \hskin|FnType| rules to compute its type in terms of \hskin|NestedList|.
-Then it applies the rules of \hskin|NestedList| to compute its final runtime type. That process looks something like this
+For example, the list cons constructor has the encoded type \bodyhskin|FnType [(0, Int), (1, Int)] (NestedList 1 Int)|. 
+During compilation, the typechecker applies the \bodyhskin|FnType| rules to compute its type in terms of \bodyhskin|NestedList|.
+Then it applies the rules of \bodyhskin|NestedList| to compute its final runtime type. That process looks something like this
 \begin{align*}
 	\texttt{FnType [(0, Int), (1, Int)] (NestedList 1 Int)} &\leftarrow \\
 	\texttt{NestedList 0 Int -> FnType [(1, Int)] (NestedList 1 Int)} &\leftarrow \\
@@ -24,16 +24,16 @@ Then it applies the rules of \hskin|NestedList| to compute its final runtime typ
 \end{align*}
 
 This type family is used in conjunction with the Asts List GADT (see Figure~\ref{fig:nestedlist}) to fully realize this functionality.
-Similarly to \hskin|FnType|, \hskin|Asts| is parametrized with $\mathit{args}$ which exactly as described previously.
-If one \hskin|Ast n a| represents an argument of type \hskin|NestedList n a|, then the \hskin|Asts| GADT represents a list of
+Similarly to \bodyhskin|FnType|, \bodyhskin|Asts| is parametrized with $\mathit{args}$ which exactly as described previously.
+If one \bodyhskin|Ast n a| represents an argument of type \bodyhskin|NestedList n a|, then the \bodyhskin|Asts| GADT represents a list of
 arguments that can be generated and then passed to a function in order.
-This means that we can define the constructor for \hskin|Data| like this:
+This means that we can define the constructor for \bodyhskin|Data| like this:
 
 \codeln{Data :: FnType args a -> Asts args -> Ast 0 a}
 
-Since the GADT ensures that the $\mathit{args}$ that parametrize the \hskin|FnType| and \hskin|Asts| are the same, the typechecker can
-deduce that \ourDSL can generate values from the \hskin|Asts| list and pass them to the \hskin|FnType| function in the order
-they were generated to get a value of type $a$ (hence the \hskin|Data| constructore return \hskin|Ast 0 a|.) 
+Since the GADT ensures that the $\mathit{args}$ that parametrize the \bodyhskin|FnType| and \bodyhskin|Asts| are the same, the typechecker can
+deduce that \ourDSL can generate values from the \bodyhskin|Asts| list and pass them to the \bodyhskin|FnType| function in the order
+they were generated to get a value of type $a$ (hence the \bodyhskin|Data| constructore return \bodyhskin|Ast 0 a|.) 
 
 \input{sections/figures/fntype.tex}
 \input{sections/figures/astslist.tex}
