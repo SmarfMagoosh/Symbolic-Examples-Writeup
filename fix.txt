@@ -1,0 +1,25 @@
+General Formatting
+    Front Matter Page Numbers - Once the Copyright Page is adjusted, correct the page numbers of the front matter and make the adjustment in the Table of Contents as well
+    Heading/Title Font - Decrease the font size of headings/titles (currently at 25 point font) so that they are no greater than 16 point font
+Title Page
+    The submission statement, starting with THESIS, needs to be shifted down so that it is flush with the bottom 1" margin
+Copyright Page
+    All Rights Reserved must appear on the copyright page, with one empty line between the © line and this line
+Committee Page
+    Shift the text on this page down so that it is 1-2 spaces from the bottom 1" margin
+    Line 2 of the acceptance statement is missing your Name of Degree [Master of Science] and Major [Computer Science]
+    Department for both faculty should be School of Computing
+Acknowledgements
+    This text should be double spaced
+AI Usage Page
+    This text should be in the middle of the page
+    You will need to select the option for thesis (remove [select one: dissertation or thesis] and just say thesis)
+Table of Contents
+    List of Tables is listed, but does not appear in the document
+    The Introduction must appear in the Table of Contents
+List of Figures
+    All blue text must be changed to black text
+Body of Manuscript
+    All text must be changed to black text, the only exception is text found within tables and figures
+    The numbers to the left of Figure 1 on page 1 extend beyond the left 1" margin
+    Figure 2.6 extends beyond the margins on page 17

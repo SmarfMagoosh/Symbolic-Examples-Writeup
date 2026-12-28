@@ -22,7 +22,7 @@ instance (ListLike k1 n1 a1 k2, Ord k1, Ord a1, ListLike v1 n2 a2 v2) => ListLik
     toList m = map (bimap toList toList) (Map.toList m)
 
     \end{smallhskcode}
-    \caption{\hskin{ListLike} definition and examples}
+    \caption{``ListLike'' definition and examples}
     \label{fig:listlike-qq}
 \end{figure}
 

@@ -31,7 +31,7 @@ both of which can be used in conjunction with QuickCheck.
 allSame :: [Int] -> Bool            main :: IO ()
 allSame (x:xs) = all (==x) xs       main = quickCheck (\SameElem xs -> allSame xs)
     \end{smallhskcode}
-    \caption{\hskin{arb QQ example}}
+    \caption{example QuasiQuotation for ``arb''}
     \label{fig:arb-qq}
 \end{figure}
 
@@ -44,7 +44,7 @@ composeTest (ComposeTest (x, y) f) = x > 0 && x == y & f (compose x y)
 main :: IO ()
 main = quickCheck composeTest
     \end{smallhskcode}
-    \caption{\hskin{qc QQ example}}
+    \caption{example QuasiQuotation for ``qc''}
     \label{fig:qc-qq}
 \end{figure}
 

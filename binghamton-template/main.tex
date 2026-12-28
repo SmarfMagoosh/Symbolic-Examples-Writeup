@@ -19,7 +19,7 @@
 \definecolor{evancolor}{rgb}{0, 0.5, 0}
 
 % Margins meeting university requirements.
-\usepackage[a4paper,bindingoffset=0.0in,%
+\usepackage[letterpaper,bindingoffset=0.0in,%
 left=1in,right=1in,top=1in,bottom=1in,%
 footskip=.25in]{geometry}
 
@@ -67,9 +67,9 @@ footskip=.25in]{geometry}
 \makeatother
 
 \usepackage{titlesec}
-% The following two lines make the chapter title appear on the same line as the chapter number.
 \titleformat{\chapter} [hang]
-{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter : }{1em}{}
+{\normalfont\fontsize{16}{19}\selectfont\bfseries}
+{\chaptertitlename\ \thechapter : }{1em}{}
 
 % The following two lines make dots appear next to the chapter headings in the table of contents.
 \usepackage{tocloft}
@@ -127,61 +127,54 @@ footskip=.25in]{geometry}
 \vbox to 1truein{}
 
 \centerline{SYMCHECK: TESTING CODE WITH SYMBOLIC EXAMPLES}
-% \vskip 6pt
-% \centerline{LINE OF THE TITLE SHOULD BE APPROXIMATELY TWO INCHES FROM THE}
-% \vskip 6pt
-% \centerline{TOP OF THE PAGE. IF THE TITLE IS TWO LINES, IT SHOULD BE}
-% \vskip 6pt
-% \centerline{SINGLE-SPACED. IF THE TITLE IS MORE THAN TWO LINES, }
-% \vskip 6pt
-% \centerline{IT SHOULD BE DOUBLE-SPACED.}
 
-\vskip 170pt
+\vskip 203pt
 
 \centerline{BY}
-\vskip 10pt
+
+\
 
 \centerline{EVAN DREHER}
-\vskip 10pt
+
+\
 
 \centerline{BS, Grove City College, 2024}
-% \centerline{MX, College or University, YYYY}
 
-\vskip 170pt
+\vskip 120pt
 
-\centerline{MASTER'S THESIS}
+\centerline{THESIS}
 \vskip 10pt
 
 \centerline{Submitted in partial fulfillment of the requirements for}
-\centerline{the degree of Name of Degree in Major}
+\centerline{the degree of Master of Science in Computer Science}
 \centerline{in the Graduate School of}
 \centerline{Binghamton University}
 \centerline{State University of New York}
 \centerline{2026}
 
 \newpage
-
 \thispagestyle{empty}
 
-\vbox to 9.0truein{}
+\vspace*{\fill}
 
-\centerline{\copyright\ Copyright by Evan Norwood Dreher 2026}
+\begin{center}
+    \copyright\ Copyright by Evan Norwood Dreher 2026
 
-\
+    \vspace{10pt}
 
-\centerline{All Rights Reserved}
+    All Rights Reserved
+\end{center}
+
+\vspace*{0in}
 
 \newpage
 
-{\baselineskip = 10pt
+% NEW COMMITTEE PAGE START
 
-\vbox to 2.0truein{}
-
-
-\vskip 295pt
+\vspace*{\fill}
 
 \centerline{Accepted in partial fulfillment of the requirements for}
-\centerline{the degree of Name of Degree in Major}
+\centerline{the degree of Master of Science in Computer Science}
 \centerline{in the Graduate School of}
 \centerline{Binghamton University}
 \centerline{State University of New York}
@@ -194,14 +187,18 @@ footskip=.25in]{geometry}
 \
 
 \centerline{William Hallahan, Chair and Faculty Advisor}
-\centerline{Department of Computer Science, Binghamton University}
+\centerline{School of Computing, Binghamton University}
 
 \
 
 \centerline{Eric Atkinson, Member}
-\centerline{Department of Computer Science, Binghamton University}
+\centerline{School of Computing, Binghamton University}
 
-\
+\vspace*{26pt}
+
+% NEW COMMITTEE PAGE END
+
+\newpage
 
 \chapter*{Abstract}
 \begin{doublespace}
@@ -235,9 +232,8 @@ We conduct case studies in which we apply
 
 \newpage
 
-
 \chapter*{Acknowledgements}
-
+\begin{doublespace}
 \par I would like to express my deep thanks and gratitude to the members of the 
 research team that helped bring this project to fruition, as well as my committee. 
 
@@ -260,9 +256,15 @@ and your willingness to lend me your laptops after mine died,
 just when I needed it most, are all blessings that I do not take for granted. 
 I love you both so much, and I hope that one day, if I have children of my own, 
 I can bless them the same way that you have blessed me.
+\end{doublespace}
 
 \newpage
-I declare that no generative artificial intelligence (AI) tools or services were used in the research, writing, analysis, or any other aspect of this [select one: dissertation or thesis].
+
+\vspace*{\fill}
+
+I declare that no generative artificial intelligence (AI) tools or services were used in the research, writing, analysis, or any other aspect of this thesis.
+
+\vspace*{\fill}
 
 \newpage
 
@@ -270,15 +272,7 @@ I declare that no generative artificial intelligence (AI) tools or services were
 % Adjust the number in the following command to adjust the spacing in the table of contents
 \renewcommand{\baselinestretch}{1.5}\normalsize
 
-\tableofcontents % Table of contents
-
-\newpage
-
-% we didn't have any tables
-% \listoftables % Generates the List of Tables
-
-% but include it on the contents
-\addcontentsline{toc}{chapter}{List of Tables} 
+\tableofcontents
 
 \newpage
 
@@ -286,16 +280,11 @@ I declare that no generative artificial intelligence (AI) tools or services were
 % but include it on the contents
 \addcontentsline{toc}{chapter}{List of Figures} 
 
- \newpage
-
-% we didn't have any abbreviations either
-%  \chapter*{List of Abbreviations}
-%  % but include it on the contents
-%  \addcontentsline{toc}{chapter}{List of Abbreviations} 
+\newpage
 
 }
 
- \newpage
+\newpage
 % Changes page numbers to regular numbers, resets the counter
 \mainmatter
 
@@ -319,16 +308,8 @@ I declare that no generative artificial intelligence (AI) tools or services were
 
 \input{binghamton-template/chapter5}
 
-% \include{chapter2}
-
-% If you add more chapters, add more lines like this:
-% \include{chapter3}
-
-\include{conclusions}
-
 \end{doublespacing}
 
-% add a new chapter without a chapter # for the references
 \addcontentsline{toc}{chapter}{Bibliography} 
 
 \bibliographystyle{plain}
